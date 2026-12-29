@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLUB 97 FITNESS — Unified Gym System (v10)</title>
+  <title>CLUB 97 FITNESS — Unified Gym System (v11)</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#06B6D4" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -19,16 +19,17 @@
       --bg:#EEF3F9; --surface:#FFFFFF; --surface-2:#F4F7FB;
       --border:rgba(15,23,42,0.12); --text:#0F172A; --muted:#475569;
       --accent:#0284C7; --accent-2:#0EA5E9; --accent-soft:rgba(2,132,199,0.12);
-    }html[data-theme="emerald"] {
-  --bg:#061410; --surface:#0B211A; --surface-2:#102F25;
-  --border:rgba(52,211,153,0.18); --text:#ECFDF5; --muted:#86EFAC;
-  --accent:#10B981; --accent-2:#34D399; --accent-soft:rgba(16,185,129,0.16);
-}
-html[data-theme="amber"] {
-  --bg:#141007; --surface:#221A0B; --surface-2:#312410;
-  --border:rgba(251,191,36,0.2); --text:#FFFBEB; --muted:#FCD34D;
-  --accent:#F59E0B; --accent-2:#FBBF24; --accent-soft:rgba(245,158,11,0.16);
-}
+    }
+    html[data-theme="emerald"] {
+      --bg:#061410; --surface:#0B211A; --surface-2:#102F25;
+      --border:rgba(52,211,153,0.18); --text:#ECFDF5; --muted:#86EFAC;
+      --accent:#10B981; --accent-2:#34D399; --accent-soft:rgba(16,185,129,0.16);
+    }
+    html[data-theme="amber"] {
+      --bg:#141007; --surface:#221A0B; --surface-2:#312410;
+      --border:rgba(251,191,36,0.2); --text:#FFFBEB; --muted:#FCD34D;
+      --accent:#F59E0B; --accent-2:#FBBF24; --accent-soft:rgba(245,158,11,0.16);
+    }
     * { box-sizing:border-box; }
     body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
     .hidden { display:none !important; }
@@ -48,7 +49,7 @@ html[data-theme="amber"] {
     textarea { min-height:70px; resize:vertical; }
     .btn { border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:9px 14px; border-radius:10px; cursor:pointer; font-size:0.85rem; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
     .btn:hover { border-color:var(--accent); }
-    .btn.primary { background:linear-gradient(135deg,#06B6D4,#0284C7); color:#04121A; border-color:transparent; font-weight:700; }
+    .btn.primary { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#04121A; border-color:transparent; font-weight:700; }
     .btn.sm { padding:6px 10px; font-size:0.78rem; }
     .btn.ok { border-color:rgba(16,185,129,0.45); color:var(--ok); background:rgba(16,185,129,0.08); }
     .btn.warn { border-color:rgba(245,158,11,0.45); color:var(--warn); background:rgba(245,158,11,0.08); }
@@ -59,7 +60,7 @@ html[data-theme="amber"] {
     .app-shell { display:flex; min-height:100vh; }
     .sidebar { width:242px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--border); padding:16px 12px; display:flex; flex-direction:column; gap:3px; }
     .sidebar-brand { display:flex; align-items:center; gap:10px; padding:6px 10px 14px; border-bottom:1px solid var(--border); margin-bottom:8px; }
-    .brand-mark { width:34px; height:34px; border-radius:9px; background:var(--accent-soft); border:1px solid rgba(6,182,212,0.35); display:flex; align-items:center; justify-content:center; color:var(--accent-2); font-weight:800; }
+    .brand-mark { width:34px; height:34px; border-radius:9px; background:var(--accent-soft); border:1px solid var(--accent); display:flex; align-items:center; justify-content:center; color:var(--accent-2); font-weight:800; }
     .nav-btn { border:0; background:transparent; color:var(--muted); text-align:left; padding:9px 12px; border-radius:9px; cursor:pointer; font-size:0.86rem; }
     .nav-btn:hover { background:var(--surface-2); color:var(--text); }
     .nav-btn.active { background:var(--accent-soft); color:var(--accent-2); font-weight:650; border-left:3px solid var(--accent); }
@@ -101,6 +102,11 @@ html[data-theme="amber"] {
     .alert-pill { padding:3px 8px; border-radius:999px; font-size:0.72rem; background:rgba(245,158,11,0.16); color:var(--warn); }
     .capture-note { font-size:0.78rem; color:var(--ok); margin-top:4px; }
     .danger-zone { border:1px solid rgba(239,68,68,0.4); background:rgba(239,68,68,0.05); border-radius:12px; padding:14px; margin-top:12px; }
+    .qr-box { display:flex; flex-direction:column; align-items:center; gap:10px; padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); }
+    .qr-box img { width:210px; height:210px; border-radius:12px; background:#fff; padding:8px; }
+    .perm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; margin:8px 0 12px; }
+    .perm-item { display:flex; align-items:center; gap:7px; font-size:0.83rem; padding:7px 10px; border:1px solid var(--border); border-radius:9px; background:var(--surface-2); cursor:pointer; }
+    .perm-item input { width:auto; margin:0; }
 
     /* Modal & Toast */
     .modal-backdrop { position:fixed; inset:0; background:rgba(2,8,18,0.75); display:flex; align-items:center; justify-content:center; padding:18px; z-index:500; overflow-y:auto; }
@@ -120,11 +126,11 @@ html[data-theme="amber"] {
     <div class="auth-card">
       <div class="brand-head">
         <h1>CLUB 97 FITNESS</h1>
-        <p>Welcome — Choose Member Login or Owner / Admin</p>
+        <p>Welcome — Choose Member Login or Owner / Staff</p>
       </div>
       <div class="role-grid">
         <button class="role-btn active" id="roleMemberBtn" onclick="setLoginRole('member')">Member Login</button>
-        <button class="role-btn" id="roleOwnerBtn" onclick="setLoginRole('owner')">Owner / Admin</button>
+        <button class="role-btn" id="roleOwnerBtn" onclick="setLoginRole('owner')">Owner / Staff</button>
       </div>
       <div id="loginBox">
         <div class="field"><label>Registered Mobile Number</label><input id="loginMobile" type="tel" maxlength="10" placeholder="10-digit mobile number" /></div>
@@ -142,25 +148,25 @@ html[data-theme="amber"] {
     </div>
   </div>
 
-  <!-- OWNER / ADMIN GYM MANAGEMENT SYSTEM -->
+  <!-- OWNER / STAFF CONSOLE -->
   <div id="ownerApp" class="app-shell hidden">
     <aside class="sidebar">
       <div class="sidebar-brand">
         <div class="brand-mark">97</div>
-        <div><strong style="color:var(--accent-2);font-size:0.95rem;">CLUB 97 FITNESS</strong><br/><small style="color:var(--muted);font-size:0.74rem;">Owner Console v10</small></div>
+        <div><strong style="color:var(--accent-2);font-size:0.95rem;">CLUB 97 FITNESS</strong><br/><small id="consoleRoleLabel" style="color:var(--muted);font-size:0.74rem;">Owner Console v11</small></div>
       </div>
-      <button class="nav-btn active" onclick="showOwnerTab('oDash',this)">Dashboard</button>
-      <button class="nav-btn" onclick="showOwnerTab('oMembers',this)">Members</button>
-      <button class="nav-btn" onclick="showOwnerTab('oLeads',this)">Leads / Enquiries</button>
-      <button class="nav-btn" onclick="showOwnerTab('oAtt',this)">Attendance</button>
-      <button class="nav-btn" onclick="showOwnerTab('oPlans',this)">Membership Plans</button>
-      <button class="nav-btn" onclick="showOwnerTab('oPayments',this)">Accounts & Payments</button>
-      <button class="nav-btn" onclick="showOwnerTab('oExpenses',this)">Expenses</button>
-      <button class="nav-btn" onclick="showOwnerTab('oStaff',this)">Staff & Invites</button>
-      <button class="nav-btn" onclick="showOwnerTab('oPT',this)">Personal Training</button>
-      <button class="nav-btn" onclick="showOwnerTab('oReports',this)">Reports</button>
-      <button class="nav-btn" onclick="showOwnerTab('oSettings',this)">Settings & Ref Key</button>
-      <button class="nav-btn" onclick="showOwnerTab('oBackup',this)">Backup & Reset</button>
+      <button class="nav-btn active" data-perm="dashboard" onclick="showOwnerTab('oDash',this)">Dashboard</button>
+      <button class="nav-btn" data-perm="members" onclick="showOwnerTab('oMembers',this)">Members</button>
+      <button class="nav-btn" data-perm="leads" onclick="showOwnerTab('oLeads',this)">Leads / Enquiries</button>
+      <button class="nav-btn" data-perm="attendance" onclick="showOwnerTab('oAtt',this)">Attendance & QR</button>
+      <button class="nav-btn" data-perm="plans" onclick="showOwnerTab('oPlans',this)">Membership Plans</button>
+      <button class="nav-btn" data-perm="payments" onclick="showOwnerTab('oPayments',this)">Accounts & Payments</button>
+      <button class="nav-btn" data-perm="expenses" onclick="showOwnerTab('oExpenses',this)">Expenses</button>
+      <button class="nav-btn" data-perm="staff" onclick="showOwnerTab('oStaff',this)">Staff & Invites</button>
+      <button class="nav-btn" data-perm="pt" onclick="showOwnerTab('oPT',this)">Personal Training</button>
+      <button class="nav-btn" data-perm="reports" onclick="showOwnerTab('oReports',this)">Reports</button>
+      <button class="nav-btn" data-perm="settings" onclick="showOwnerTab('oSettings',this)">Settings & Ref Key</button>
+      <button class="nav-btn" data-perm="backup" onclick="showOwnerTab('oBackup',this)">Backup & Reset</button>
       <button class="nav-btn" onclick="logout()" style="margin-top:auto;color:var(--bad);">Logout</button>
     </aside>
 
@@ -169,14 +175,14 @@ html[data-theme="amber"] {
         <div class="search-box"><input id="globalSearch" placeholder="Search members, mobile, UTR..." oninput="renderOwnerViews()" /></div>
         <div class="top-actions">
           <button class="btn sm" onclick="loadOwnerData()">Refresh</button>
-          <button class="btn sm" onclick="toggleTheme()">Theme</button>
           <select class="theme-select" onchange="setTheme(this.value)" style="width:auto;padding:6px 10px;font-size:0.78rem;">
-  <option value="dark">Cyan Dark</option>
-  <option value="emerald">Emerald Fit</option>
-  <option value="amber">Amber Pro</option>
-  <option value="light">Light Clean</option>
-</select>
-          <button class="btn primary sm" onclick="openQuickAddMember()">+ Add Member</button>
+            <option value="dark">Cyan Dark</option>
+            <option value="emerald">Emerald Fit</option>
+            <option value="amber">Amber Pro</option>
+            <option value="light">Light Clean</option>
+          </select>
+          <button class="btn sm" onclick="toggleTheme()">Theme</button>
+          <button class="btn primary sm" data-perm="members" onclick="openQuickAddMember()">+ Add Member</button>
           <div class="admin-chip" id="ownerChipMobile">Admin</div>
         </div>
       </header>
@@ -240,7 +246,34 @@ html[data-theme="amber"] {
         </div>
 
         <div id="oAtt" class="o-tab hidden">
-          <h2 class="page-title">Attendance Logs</h2>
+          <h2 class="page-title">Attendance & Live Gym QR</h2>
+          <div class="bento-2" style="margin-bottom:14px;">
+            <div class="card">
+              <div class="card-head"><h3>Gym Attendance QR Code</h3><span class="pill">Remote Viewable</span></div>
+              <div class="qr-box">
+                <img id="ownerQrImg" alt="Gym QR" />
+                <div style="font-size:0.8rem;color:var(--muted);word-break:break-all;text-align:center;" id="ownerQrTokenText"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                  <button class="btn sm" onclick="copyGymQrToken()">Copy Token</button>
+                  <button class="btn sm primary" onclick="rotateGymQrToken()">Rotate QR</button>
+                  <a class="btn sm" id="ownerQrDownload" download="club97-attendance-qr.png">Download QR</a>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Attendance Filter & Summary</h3></div>
+              <div class="form-row">
+                <input id="attFilterDate" type="date" onchange="renderOwnerViews()" />
+                <select id="attFilterShift" onchange="renderOwnerViews()">
+                  <option value="">All Shifts</option>
+                  <option>Morning</option>
+                  <option>Evening</option>
+                </select>
+                <button class="btn sm" onclick="attFilterDate.value='';attFilterShift.value='';renderOwnerViews();">Reset</button>
+              </div>
+              <div id="oAttSummary" style="color:var(--accent-2);font-size:0.88rem;margin-top:8px;"></div>
+            </div>
+          </div>
           <div class="card table-wrap"><table><thead><tr><th>Date</th><th>Member</th><th>Shift</th><th>Method</th><th>Status</th></tr></thead><tbody id="oAttTable"></tbody></table></div>
         </div>
 
@@ -271,9 +304,29 @@ html[data-theme="amber"] {
         </div>
 
         <div id="oStaff" class="o-tab hidden">
-          <h2 class="page-title">Staff & Invites</h2>
-          <div class="card"><div class="form-row"><input id="sMobile" maxlength="10" placeholder="10-digit Staff Mobile" /><select id="sRole"><option value="staff">Staff</option><option value="partner">Partner</option></select><button class="btn primary" onclick="addStaffInvite()">Save Invite</button></div></div>
-          <div class="card table-wrap"><table><thead><tr><th>Mobile</th><th>Role</th><th>Status</th></tr></thead><tbody id="oStaffTable"></tbody></table></div>
+          <h2 class="page-title">Staff & Partner Invites (Access Control)</h2>
+          <div class="card">
+            <div class="form-row">
+              <input id="sMobile" maxlength="10" placeholder="10-digit Staff/Partner Mobile" />
+              <select id="sRole"><option value="staff">Staff</option><option value="partner">Partner</option></select>
+              <button class="btn primary" onclick="addStaffInvite()">Save Invite & Access</button>
+            </div>
+            <div style="font-size:0.8rem;color:var(--muted);">Select Access Modules:</div>
+            <div class="perm-grid" id="staffPermChecks">
+              <label class="perm-item"><input type="checkbox" value="dashboard" checked /> Dashboard</label>
+              <label class="perm-item"><input type="checkbox" value="members" checked /> Members</label>
+              <label class="perm-item"><input type="checkbox" value="leads" /> Leads</label>
+              <label class="perm-item"><input type="checkbox" value="attendance" checked /> Attendance & QR</label>
+              <label class="perm-item"><input type="checkbox" value="plans" /> Plans</label>
+              <label class="perm-item"><input type="checkbox" value="payments" /> Payments</label>
+              <label class="perm-item"><input type="checkbox" value="expenses" /> Expenses</label>
+              <label class="perm-item"><input type="checkbox" value="pt" /> Personal Training</label>
+              <label class="perm-item"><input type="checkbox" value="reports" /> Reports</label>
+              <label class="perm-item"><input type="checkbox" value="settings" /> Settings</label>
+              <label class="perm-item"><input type="checkbox" value="backup" /> Backup & Reset</label>
+            </div>
+          </div>
+          <div class="card table-wrap"><table><thead><tr><th>Mobile</th><th>Role</th><th>Access</th><th>Status</th><th>Action</th></tr></thead><tbody id="oStaffTable"></tbody></table></div>
         </div>
 
         <div id="oPT" class="o-tab hidden">
@@ -327,7 +380,7 @@ html[data-theme="amber"] {
       </div>
       <button class="nav-btn active" onclick="showMemTab('mDash',this)">Dashboard</button>
       <button class="nav-btn" onclick="showMemTab('mRenew',this)">Renew & UTR</button>
-      <button class="nav-btn" onclick="showMemTab('mAtt',this)">Attendance</button>
+      <button class="nav-btn" onclick="showMemTab('mAtt',this)">Attendance & QR</button>
       <button class="nav-btn" onclick="showMemTab('mFit',this)">Fitness Logs</button>
       <button class="nav-btn" onclick="showMemTab('mCal',this)">Calories & Macros</button>
       <button class="nav-btn" onclick="logout()" style="margin-top:auto;color:var(--bad);">Logout</button>
@@ -336,16 +389,16 @@ html[data-theme="amber"] {
     <div class="main-col">
       <header class="topbar">
         <h2 style="margin:0;font-size:1.1rem;">Member Portal</h2>
-<div class="top-actions">
-  <button class="btn sm" onclick="loadMemberData()">Refresh</button>
-  <select class="theme-select" onchange="setTheme(this.value)" style="width:auto;padding:6px 10px;font-size:0.78rem;">
-    <option value="dark">Cyan Dark</option>
-    <option value="emerald">Emerald Fit</option>
-    <option value="amber">Amber Pro</option>
-    <option value="light">Light Clean</option>
-  </select>
-  <button class="btn sm" onclick="toggleTheme()">Theme</button>
-</div>
+        <div class="top-actions">
+          <button class="btn sm" onclick="loadMemberData()">Refresh</button>
+          <select class="theme-select" onchange="setTheme(this.value)" style="width:auto;padding:6px 10px;font-size:0.78rem;">
+            <option value="dark">Cyan Dark</option>
+            <option value="emerald">Emerald Fit</option>
+            <option value="amber">Amber Pro</option>
+            <option value="light">Light Clean</option>
+          </select>
+          <button class="btn sm" onclick="toggleTheme()">Theme</button>
+        </div>
       </header>
       <main class="main">
         <div id="mDash" class="m-tab">
@@ -380,7 +433,22 @@ html[data-theme="amber"] {
         </div>
 
         <div id="mAtt" class="m-tab hidden">
-          <div class="card"><h3>Mark Attendance</h3><div class="form-row"><input id="mQrInput" value="BHADSON123-QR" /><button class="btn primary" onclick="markMemberAtt()">Mark Present</button></div></div>
+          <div class="card">
+            <h3>Scan Gym QR for Attendance</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button class="btn primary" type="button" onclick="startQrScanner()">Scan QR with Camera</button>
+              <button class="btn" type="button" onclick="stopQrScanner()">Stop Scanner</button>
+            </div>
+            <div id="qrScanBox" class="hidden" style="margin-bottom:12px;">
+              <video id="qrVideo" autoplay playsinline style="width:100%;max-width:420px;border-radius:12px;background:#000;"></video>
+              <canvas id="qrCanvas" class="hidden"></canvas>
+              <div id="qrScanStatus" style="font-size:0.82rem;color:var(--accent-2);margin-top:6px;">Camera se Gym QR code ke saamne rakho...</div>
+            </div>
+            <div class="form-row">
+              <input id="mQrInput" placeholder="Scanned QR Token (or fallback)" />
+              <button class="btn" onclick="markMemberAtt()">Mark Present</button>
+            </div>
+          </div>
           <div class="card table-wrap"><table><thead><tr><th>Date</th><th>Method</th><th>Status</th></tr></thead><tbody id="mAttTable"></tbody></table></div>
         </div>
 
@@ -409,7 +477,7 @@ html[data-theme="amber"] {
     </div>
   </div>
 
-  <!-- QUICK ADD MODAL (EXTENDED FIELDS) -->
+  <!-- QUICK ADD MODAL -->
   <div id="quickAddModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeQuickAddMember()">
     <div class="modal-card">
       <div class="card-head"><h3>Quick Add Member</h3><button class="btn sm" onclick="closeQuickAddMember()">Close</button></div>
@@ -491,9 +559,10 @@ html[data-theme="amber"] {
     const cfg = window.CLUB97_CONFIG || {};
     const db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
     const BUCKET = cfg.STORAGE_BUCKET || 'member-photos';
-    let loginRole = 'member', currentMember = null, editingPlanId = null, toastTimer = null;
-    let ownerCache = { members:[], plans:[], leads:[], payments:[], expenses:[], attendance:[], staff:[] };
+    let loginRole = 'member', currentMember = null, currentStaff = null, editingPlanId = null, toastTimer = null;
+    let ownerCache = { members:[], plans:[], leads:[], payments:[], expenses:[], attendance:[], staff:[], gymQrToken: cfg.GYM_QR_TOKEN || 'CLUB97-BHADSON123-ATT' };
     let camStream = null, camFacing = 'environment', camTargetFn = null;
+    let qrStream = null, qrTimer = null, qrDetector = null;
 
     function toast(msg) {
       const t = document.getElementById('toast');
@@ -501,10 +570,19 @@ html[data-theme="amber"] {
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.remove('show'), 6500);
     }
-    function toggleTheme() {
-      document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      renderCharts();
+    function setTheme(theme) {
+      const allowed = ['dark', 'emerald', 'amber', 'light'];
+      const val = allowed.includes(theme) ? theme : 'dark';
+      document.documentElement.dataset.theme = val;
+      localStorage.setItem('C97_THEME', val);
+      document.querySelectorAll('.theme-select').forEach(s => s.value = val);
+      if (typeof renderCharts === 'function') renderCharts();
     }
+    function toggleTheme() {
+      const cur = document.documentElement.dataset.theme || 'dark';
+      setTheme(cur === 'light' ? 'dark' : 'light');
+    }
+
     async function openCameraModal(onCaptured) {
       camTargetFn = onCaptured;
       cameraModal.classList.remove('hidden');
@@ -544,7 +622,7 @@ html[data-theme="amber"] {
       loginRole = role;
       roleMemberBtn.classList.toggle('active', role === 'member');
       roleOwnerBtn.classList.toggle('active', role === 'owner');
-      actMobileLabel.textContent = role === 'owner' ? 'Owner Mobile Number' : 'Registered Member Mobile Number';
+      actMobileLabel.textContent = role === 'owner' ? 'Owner / Staff Mobile Number' : 'Registered Member Mobile Number';
       if (role === 'owner' && !actRefKey.value) actRefKey.value = cfg.DEFAULT_REF_KEY || 'BHADSON123';
     }
     function toggleAuthMode(isAct) { loginBox.classList.toggle('hidden', isAct); activateBox.classList.toggle('hidden', !isAct); }
@@ -553,16 +631,18 @@ html[data-theme="amber"] {
       document.getElementById(id).classList.remove('hidden');
       if (btn) { document.querySelectorAll('#ownerApp .nav-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
       if (id === 'oDash') renderCharts();
+      if (id === 'oAtt') renderOwnerQr();
     }
     function showMemTab(id, btn) {
       document.querySelectorAll('.m-tab').forEach(x => x.classList.add('hidden'));
       document.getElementById(id).classList.remove('hidden');
       btn.parentElement.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+      if (id !== 'mAtt') stopQrScanner();
     }
     function openQuickAddMember() { quickAddModal.classList.remove('hidden'); }
     function closeQuickAddMember() { quickAddModal.classList.add('hidden'); }
     function closeMemberInspector() { memberInspectorModal.classList.add('hidden'); }
-    function logout() { localStorage.removeItem('C97_SESSION'); location.reload(); }
+    function logout() { stopQrScanner(); localStorage.removeItem('C97_SESSION'); location.reload(); }
     function clearLocalCache() {
       localStorage.removeItem('C97_SESSION');
       window._pendingRegPhoto = null; window._pendingReceiptFile = null;
@@ -571,7 +651,22 @@ html[data-theme="amber"] {
 
     async function getSettings() {
       const { data } = await db.from('app_settings').select('*').eq('id', 1).maybeSingle();
-      return data || { gym_name:'CLUB 97 FITNESS', reference_key:cfg.DEFAULT_REF_KEY||'BHADSON123', owner_mobile:cfg.OWNER_MOBILE||'9814099999', owner_password_hash:null };
+      return data || { gym_name:'CLUB 97 FITNESS', reference_key:cfg.DEFAULT_REF_KEY||'BHADSON123', owner_mobile:cfg.OWNER_MOBILE||'8847417575', owner_password_hash:null, gym_qr_token:cfg.GYM_QR_TOKEN||'CLUB97-BHADSON123-ATT' };
+    }
+
+    function hasPerm(perm) {
+      if (!currentStaff) return true;
+      const perms = Array.isArray(currentStaff.permissions) ? currentStaff.permissions : [];
+      return perms.includes(perm);
+    }
+    function applyStaffPermissions() {
+      const isStaff = !!currentStaff;
+      consoleRoleLabel.textContent = isStaff ? `${currentStaff.role.toUpperCase()} Console v11` : 'Owner Console v11';
+      document.querySelectorAll('#ownerApp [data-perm]').forEach(el => {
+        el.classList.toggle('hidden', !hasPerm(el.getAttribute('data-perm')));
+      });
+      const firstBtn = Array.from(document.querySelectorAll('#ownerApp .sidebar .nav-btn[data-perm]')).find(b => !b.classList.contains('hidden'));
+      if (firstBtn) firstBtn.click();
     }
 
     async function handleActivate() {
@@ -581,7 +676,12 @@ html[data-theme="amber"] {
       if (refKey.toUpperCase() !== (s.reference_key || '').toUpperCase()) return toast('Invalid Reference Key!');
       const hash = await sha256(pwd);
       if (loginRole === 'owner') {
-        const { error } = await db.from('app_settings').upsert({ id:1, gym_name:s.gym_name||'CLUB 97 FITNESS', owner_mobile:phone, owner_password_hash:hash, reference_key:s.reference_key||'BHADSON123', updated_at:new Date().toISOString() });
+        const { data: inv } = await db.from('staff_invites').select('*').eq('mobile', phone).maybeSingle();
+        if (inv && phone !== s.owner_mobile) {
+          await db.from('staff_invites').update({ password_hash:hash, status:'active' }).eq('mobile', phone);
+          loginMobile.value = phone; toggleAuthMode(false); return toast('Staff/Partner password set! Ab login karo.');
+        }
+        const { error } = await db.from('app_settings').upsert({ id:1, gym_name:s.gym_name||'CLUB 97 FITNESS', owner_mobile:phone, owner_password_hash:hash, reference_key:s.reference_key||'BHADSON123', gym_qr_token:s.gym_qr_token||'CLUB97-BHADSON123-ATT', updated_at:new Date().toISOString() });
         if (error) return toast(error.message);
         loginMobile.value = phone; toggleAuthMode(false); return toast('Owner password set! Ab login karo.');
       }
@@ -597,14 +697,24 @@ html[data-theme="amber"] {
       const hash = await sha256(pwd);
       if (loginRole === 'owner') {
         const s = await getSettings();
-        if (!s.owner_password_hash) return toast('First time Owner? Reference Key se password set karo.');
-        if (phone !== s.owner_mobile || s.owner_password_hash !== hash) return toast('Invalid owner credentials.');
-        localStorage.setItem('C97_SESSION', JSON.stringify({ role:'owner', phone }));
-        return openOwnerApp();
+        if (phone === s.owner_mobile) {
+          if (!s.owner_password_hash) return toast('First time Owner? Reference Key se password set karo.');
+          if (s.owner_password_hash !== hash) return toast('Invalid owner credentials.');
+          currentStaff = null;
+          localStorage.setItem('C97_SESSION', JSON.stringify({ role:'owner', phone }));
+          return openOwnerApp();
+        }
+        const { data: inv } = await db.from('staff_invites').select('*').eq('mobile', phone).maybeSingle();
+        if (inv && inv.password_hash === hash) {
+          currentStaff = inv;
+          localStorage.setItem('C97_SESSION', JSON.stringify({ role:'staff', phone }));
+          return openOwnerApp();
+        }
+        return toast('Invalid owner/staff credentials.');
       }
       const { data: mem } = await db.from('members').select('*').eq('phone', phone).maybeSingle();
       if (!mem || !mem.password_hash || mem.password_hash !== hash) return toast('Invalid member credentials.');
-      currentMember = mem;
+      currentMember = mem; currentStaff = null;
       localStorage.setItem('C97_SESSION', JSON.stringify({ role:'member', id:mem.id }));
       openMemberApp();
     }
@@ -634,6 +744,27 @@ html[data-theme="amber"] {
       ['regPlan','qPlan','mPlanSel'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
     }
 
+    function renderOwnerQr() {
+      const token = ownerCache.gymQrToken || cfg.GYM_QR_TOKEN || 'CLUB97-BHADSON123-ATT';
+      const url = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(token)}`;
+      ownerQrImg.src = url;
+      ownerQrDownload.href = url;
+      ownerQrTokenText.textContent = `Token: ${token}`;
+    }
+    function copyGymQrToken() {
+      const token = ownerCache.gymQrToken || cfg.GYM_QR_TOKEN || 'CLUB97-BHADSON123-ATT';
+      navigator.clipboard?.writeText(token);
+      toast('Gym QR token copied!');
+    }
+    async function rotateGymQrToken() {
+      const nextToken = `CLUB97-${Date.now().toString(36).toUpperCase()}-ATT`;
+      const s = await getSettings();
+      await db.from('app_settings').upsert({ id:1, gym_name:s.gym_name||'CLUB 97 FITNESS', owner_mobile:s.owner_mobile||cfg.OWNER_MOBILE||'8847417575', owner_password_hash:s.owner_password_hash||null, reference_key:s.reference_key||'BHADSON123', gym_qr_token:nextToken, updated_at:new Date().toISOString() });
+      ownerCache.gymQrToken = nextToken;
+      renderOwnerQr();
+      toast('New Gym QR rotated!');
+    }
+
     async function loadOwnerData() {
       const [m, pl, l, p, e, a, st, s] = await Promise.all([
         db.from('members').select('*').order('created_at',{ascending:false}),
@@ -641,16 +772,22 @@ html[data-theme="amber"] {
         db.from('leads').select('*').order('created_at',{ascending:false}),
         db.from('payments').select('*').order('created_at',{ascending:false}),
         db.from('expenses').select('*').order('created_at',{ascending:false}),
-        db.from('attendance').select('*').order('created_at',{ascending:false}).limit(100),
+        db.from('attendance').select('*').order('created_at',{ascending:false}).limit(200),
         db.from('staff_invites').select('*').order('created_at',{ascending:false}),
         getSettings()
       ]);
-      ownerCache = { members:m.data||[], plans:pl.data||[], leads:l.data||[], payments:p.data||[], expenses:e.data||[], attendance:a.data||[], staff:st.data||[] };
-      ownerChipMobile.textContent = `Admin • ${s.owner_mobile}`;
+      ownerCache = {
+        members:m.data||[], plans:pl.data||[], leads:l.data||[], payments:p.data||[],
+        expenses:e.data||[], attendance:a.data||[], staff:st.data||[],
+        gymQrToken: s.gym_qr_token || cfg.GYM_QR_TOKEN || 'CLUB97-BHADSON123-ATT'
+      };
+      ownerChipMobile.textContent = currentStaff ? `${currentStaff.role.toUpperCase()} • ${currentStaff.mobile}` : `Admin • ${s.owner_mobile}`;
       setGymName.value = s.gym_name || 'CLUB 97 FITNESS';
       setRefKey.value = s.reference_key || 'BHADSON123';
       syncPlanDropdowns();
+      applyStaffPermissions();
       renderOwnerViews();
+      renderOwnerQr();
     }
 
     function renderOwnerViews() {
@@ -706,7 +843,17 @@ html[data-theme="amber"] {
       `).join('');
 
       oLeadsTable.innerHTML = ownerCache.leads.map(x => `<tr><td>${x.name}</td><td>${x.phone}</td><td>${x.source}</td><td>${x.reference_by||'-'}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
-      oAttTable.innerHTML = ownerCache.attendance.map(x => `<tr><td>${x.att_date}</td><td>${x.member_name}</td><td>${x.shift||'-'}</td><td>${x.method}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
+
+      const fDate = attFilterDate?.value || '';
+      const fShift = attFilterShift?.value || '';
+      const filteredAtt = ownerCache.attendance.filter(x => {
+        if (fDate && x.att_date !== fDate) return false;
+        if (fShift && (x.shift || '') !== fShift) return false;
+        if (q && !`${x.member_name} ${x.method} ${x.att_date}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      oAttSummary.textContent = `Showing ${filteredAtt.length} check-ins • Today's count: ${todayAtt}`;
+      oAttTable.innerHTML = filteredAtt.map(x => `<tr><td>${x.att_date}</td><td>${x.member_name}</td><td>${x.shift||'-'}</td><td>${x.method}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
 
       oPlansGrid.innerHTML = ownerCache.plans.map(p => `
         <div class="card" style="margin-bottom:0;">
@@ -733,7 +880,10 @@ html[data-theme="amber"] {
       `).join('');
 
       oExpensesTable.innerHTML = ownerCache.expenses.map(x => `<tr><td>${x.expense_date}</td><td>${x.category}</td><td>${x.description||'-'}</td><td>₹${x.amount}</td></tr>`).join('');
-      oStaffTable.innerHTML = ownerCache.staff.map(x => `<tr><td>${x.mobile}</td><td>${x.role}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
+      oStaffTable.innerHTML = ownerCache.staff.map(x => {
+        const perms = Array.isArray(x.permissions) ? x.permissions.join(', ') : 'dashboard, members, attendance';
+        return `<tr><td>${x.mobile}</td><td>${x.role}</td><td><small>${perms}</small></td><td><span class="pill">${x.status}</span></td><td><button class="btn danger sm" onclick="removeStaffInvite('${x.mobile}')">Remove</button></td></tr>`;
+      }).join('');
       ptMemberSel.innerHTML = ownerCache.members.map(m => `<option value="${m.id}">${m.full_name} (${m.phone})</option>`).join('');
       oReportSummary.innerHTML = `Approved Income: <strong>₹${approvedTotal.toLocaleString('en-IN')}</strong> | Expenses: <strong>₹${expTotal.toLocaleString('en-IN')}</strong> | Net: <strong>₹${(approvedTotal-expTotal).toLocaleString('en-IN')}</strong>`;
       renderCharts();
@@ -778,7 +928,7 @@ html[data-theme="amber"] {
       const series = months.map((_,i)=>i===11?Math.max(approved,1200):Math.round((approved||18000)*(0.35+((i*7)%6)*0.11)));
       const maxVal = Math.max(...series,1000);
       const rctx = rev.getContext('2d'), rw = rev.width = rev.parentElement.clientWidth-32, rh = rev.height = 190;
-      rctx.clearRect(0,0,rw,rh); rctx.strokeStyle='#06B6D4'; rctx.lineWidth=2.5; rctx.beginPath();
+      rctx.clearRect(0,0,rw,rh); rctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#06B6D4'; rctx.lineWidth=2.5; rctx.beginPath();
       series.forEach((v,i)=>{ const x=36+(i*(rw-52)/(months.length-1)), y=18+(1-v/maxVal)*(rh-46); i?rctx.lineTo(x,y):rctx.moveTo(x,y); });
       rctx.stroke();
 
@@ -791,10 +941,7 @@ html[data-theme="amber"] {
       });
     }
 
-    function calcExpiry(days) {
-      const d = new Date(); d.setDate(d.getDate() + (Number(days)||30));
-      return d.toISOString().slice(0,10);
-    }
+    function calcExpiry(days) { const d = new Date(); d.setDate(d.getDate() + (Number(days)||30)); return d.toISOString().slice(0,10); }
 
     async function registerMember() {
       const name = regName.value.trim(), phone = regPhone.value.trim();
@@ -803,7 +950,7 @@ html[data-theme="amber"] {
       const memId = 'MEM-' + Math.floor(1000 + Math.random()*9000);
       const photoFile = regPhotoFile.files?.[0] || window._pendingRegPhoto || null;
       const photo_url = await uploadToBucket(photoFile, `members/${memId}`);
-      const payload = {
+      const { error } = await db.from('members').insert({
         id:memId, full_name:name, phone, shift:regShift.value, plan_name, fees:+fees,
         paid_amount:Number(regPaid.value)||0, status:regStatus.value||'Active',
         start_date:regStartDate.value||new Date().toISOString().slice(0,10),
@@ -811,8 +958,7 @@ html[data-theme="amber"] {
         address:regAddress.value.trim(), trainer:regTrainer.value.trim(),
         workout_plan:regWorkout.value.trim(), diet_plan:regDiet.value.trim(),
         calorie_goal:Number(regCalGoal.value)||2400, notes:regNotes.value.trim(), photo_url
-      };
-      const { error } = await db.from('members').insert(payload);
+      });
       if (error) return toast(error.message);
       regName.value = regPhone.value = regPhotoFile.value = regPaid.value = regAddress.value = regTrainer.value = regWorkout.value = regDiet.value = regNotes.value = '';
       window._pendingRegPhoto = null; regPhotoStatus.textContent = '';
@@ -839,6 +985,22 @@ html[data-theme="amber"] {
       closeQuickAddMember(); toast('Member added!'); loadOwnerData();
     }
 
+    async function addStaffInvite() {
+      const m = sMobile.value.trim();
+      if (m.length < 10) return toast('10-digit mobile daalo');
+      const perms = Array.from(staffPermChecks.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+      const { error } = await db.from('staff_invites').upsert({ mobile:m, role:sRole.value, permissions:perms, status:'invited' });
+      if (error) return toast(error.message);
+      sMobile.value = '';
+      toast('Staff/Partner invite & access saved!');
+      loadOwnerData();
+    }
+    async function removeStaffInvite(mobile) {
+      await db.from('staff_invites').delete().eq('mobile', mobile);
+      toast('Invite removed');
+      loadOwnerData();
+    }
+
     async function resetCloudLogs() {
       if (resetConfirmInput.value.trim() !== 'RESET') return toast('Confirm karne ke liye RESET type karo');
       exportJsonBackup();
@@ -853,7 +1015,6 @@ html[data-theme="amber"] {
       resetConfirmInput.value = '';
       toast('Cloud logs cleared (backup downloaded)!'); loadOwnerData();
     }
-
     async function resetAllCloudData() {
       if (resetConfirmInput.value.trim() !== 'RESET') return toast('Confirm karne ke liye RESET type karo');
       exportJsonBackup();
@@ -862,10 +1023,7 @@ html[data-theme="amber"] {
       toast('All cloud data wiped (backup downloaded)!'); loadOwnerData();
     }
 
-    function editPlan(id) {
-      const p = ownerCache.plans.find(x=>x.id===id); if (!p) return;
-      editingPlanId = id; pName.value = p.name; pPrice.value = p.price; pDuration.value = p.duration_days; pDesc.value = p.description||''; planCancelBtn.classList.remove('hidden');
-    }
+    function editPlan(id) { const p = ownerCache.plans.find(x=>x.id===id); if (!p) return; editingPlanId = id; pName.value = p.name; pPrice.value = p.price; pDuration.value = p.duration_days; pDesc.value = p.description||''; planCancelBtn.classList.remove('hidden'); }
     function resetPlanForm() { editingPlanId=null; pName.value=pPrice.value=pDuration.value=pDesc.value=''; planCancelBtn.classList.add('hidden'); }
     async function savePlan() {
       const name = pName.value.trim(), price = Number(pPrice.value), duration_days = Number(pDuration.value)||30, description = pDesc.value.trim();
@@ -879,20 +1037,57 @@ html[data-theme="amber"] {
     async function addLead() { await db.from('leads').insert({ name:lName.value.trim(), phone:lPhone.value.trim(), source:lSource.value, reference_by:lRef.value.trim() }); lName.value=lPhone.value=lRef.value=''; toast('Lead added'); loadOwnerData(); }
     async function setPaymentStatus(id, status) { await db.from('payments').update({ status }).eq('id', id); toast('Payment updated: ' + status); loadOwnerData(); }
     async function addExpense() { await db.from('expenses').insert({ category:eCat.value.trim(), description:eDesc.value.trim(), amount:+eAmt.value }); eCat.value=eDesc.value=eAmt.value=''; toast('Expense saved'); loadOwnerData(); }
-    async function addStaffInvite() { const m = sMobile.value.trim(); if (m.length<10) return toast('10-digit mobile daalo'); await db.from('staff_invites').upsert({ mobile:m, role:sRole.value, status:'invited' }); sMobile.value=''; toast('Invite saved'); loadOwnerData(); }
     async function saveMemberCoaching() { await db.from('members').update({ trainer:ptTrainer.value.trim(), workout_plan:ptWorkout.value.trim(), diet_plan:ptDiet.value.trim() }).eq('id', ptMemberSel.value); ptTrainer.value=ptWorkout.value=ptDiet.value=''; toast('Workout/Diet assigned'); loadOwnerData(); }
-    async function updateSettings() { await db.from('app_settings').upsert({ id:1, gym_name:setGymName.value.trim()||'CLUB 97 FITNESS', reference_key:setRefKey.value.trim()||'BHADSON123', updated_at:new Date().toISOString() }); toast('Settings updated'); loadOwnerData(); }
-    function exportJsonBackup() { const b = new Blob([JSON.stringify(ownerCache,null,2)],{type:'application/json'}); const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='club97-v10-backup.json'; a.click(); }
+    async function updateSettings() { const s = await getSettings(); await db.from('app_settings').upsert({ id:1, gym_name:setGymName.value.trim()||'CLUB 97 FITNESS', reference_key:setRefKey.value.trim()||'BHADSON123', owner_mobile:s.owner_mobile||cfg.OWNER_MOBILE||'8847417575', owner_password_hash:s.owner_password_hash||null, gym_qr_token:s.gym_qr_token||cfg.GYM_QR_TOKEN||'CLUB97-BHADSON123-ATT', updated_at:new Date().toISOString() }); toast('Settings updated'); loadOwnerData(); }
+    function exportJsonBackup() { const b = new Blob([JSON.stringify(ownerCache,null,2)],{type:'application/json'}); const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='club97-v11-backup.json'; a.click(); }
+
+    /* Member QR Scanner */
+    async function startQrScanner() {
+      stopQrScanner();
+      if (!navigator.mediaDevices?.getUserMedia) return toast('Camera QR scan supported nahi hai; token manually paste karo.');
+      qrScanBox.classList.remove('hidden');
+      qrScanStatus.textContent = 'Camera start ho raha hai...';
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        qrVideo.srcObject = qrStream;
+        if ('BarcodeDetector' in window) qrDetector = new BarcodeDetector({ formats: ['qr_code'] });
+        qrScanStatus.textContent = 'Gym QR code ke saamne camera rakho...';
+        qrTimer = setInterval(async () => {
+          if (!qrStream || qrVideo.readyState < 2) return;
+          if (qrDetector) {
+            try {
+              const codes = await qrDetector.detect(qrVideo);
+              if (codes?.length) {
+                const rawVal = (codes[0].rawValue || '').trim();
+                mQrInput.value = rawVal;
+                stopQrScanner();
+                await markMemberAtt(rawVal);
+              }
+            } catch (_) {}
+          }
+        }, 550);
+      } catch (e) {
+        toast('Camera permission allow karo ya token enter karo.');
+      }
+    }
+    function stopQrScanner() {
+      if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
+      if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+      qrScanBox.classList.add('hidden');
+    }
 
     async function loadMemberData() {
-      const [p,a,f,c,pl] = await Promise.all([
+      const [p,a,f,c,pl,s] = await Promise.all([
         db.from('payments').select('*').eq('member_id',currentMember.id).order('created_at',{ascending:false}),
         db.from('attendance').select('*').eq('member_id',currentMember.id).order('created_at',{ascending:false}),
         db.from('fitness_logs').select('*').eq('member_id',currentMember.id).order('created_at',{ascending:false}),
         db.from('food_logs').select('*').eq('member_id',currentMember.id).order('created_at',{ascending:false}),
-        db.from('membership_plans').select('*').order('price',{ascending:true})
+        db.from('membership_plans').select('*').order('price',{ascending:true}),
+        getSettings()
       ]);
-      ownerCache.plans = pl.data || []; syncPlanDropdowns();
+      ownerCache.plans = pl.data || [];
+      ownerCache.gymQrToken = s.gym_qr_token || cfg.GYM_QR_TOKEN || 'CLUB97-BHADSON123-ATT';
+      syncPlanDropdowns();
       const pays=p.data||[], atts=a.data||[], fits=f.data||[], foods=c.data||[];
       mKpis.innerHTML = [['Plan',currentMember.plan_name],['Status',currentMember.status],['Visits',atts.length],['Weight',(fits[0]?.weight||'-')+' kg']].map(([k,v])=>`<div class="kpi-card"><div class="kpi-head">${k}</div><div class="kpi-val">${v}</div></div>`).join('');
       mPayTable.innerHTML = pays.map(x=>`<tr><td>${x.payment_date}</td><td>${x.plan_name}</td><td>₹${x.amount}</td><td>${x.utr_ref}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
@@ -904,17 +1099,30 @@ html[data-theme="amber"] {
     }
     async function uploadMemberPhoto() { const file=mPhotoFile.files?.[0]; if(!file) return toast('Photo select karo'); const url=await uploadToBucket(file,`members/${currentMember.id}`); if(!url) return; await db.from('members').update({photo_url:url}).eq('id',currentMember.id); currentMember.photo_url=url; mAvatarLg.src=url; toast('Photo updated!'); }
     async function submitMemberUtr() { const utr=mUtrInput.value.trim(); if(utr.length<6) return toast('Valid UTR daalo'); const [plan_name,amount]=mPlanSel.value.split('|'); const rFile=mReceiptFile.files?.[0]||window._pendingReceiptFile||null; const url=await uploadToBucket(rFile,`receipts/${currentMember.id}`); await db.from('payments').insert({member_id:currentMember.id,member_name:currentMember.full_name,plan_name,amount:+amount,utr_ref:utr,receipt_url:url,status:'pending_verification'}); mUtrInput.value=''; mReceiptFile.value=''; window._pendingReceiptFile=null; mReceiptStatus.textContent=''; toast('UTR submitted!'); loadMemberData(); }
-    async function markMemberAtt() { await db.from('attendance').insert({member_id:currentMember.id,member_name:currentMember.full_name,shift:currentMember.shift,method:'QR ('+mQrInput.value.trim()+')',status:'Present'}); toast('Attendance marked!'); loadMemberData(); }
+    async function markMemberAtt(scannedVal) {
+      const val = (scannedVal || mQrInput.value || '').trim();
+      const expected = ownerCache.gymQrToken || cfg.GYM_QR_TOKEN || 'CLUB97-BHADSON123-ATT';
+      if (!val || val !== expected) return toast('Valid Gym QR scan karo!');
+      await db.from('attendance').insert({member_id:currentMember.id,member_name:currentMember.full_name,shift:currentMember.shift,method:'QR Scan',status:'Present'});
+      mQrInput.value = '';
+      toast('Attendance marked via QR!');
+      loadMemberData();
+    }
     async function saveMemberFitness() { const w=parseFloat(fWeight.value); if(!w) return toast('Weight daalo'); await db.from('fitness_logs').insert({member_id:currentMember.id,weight:w,waist:parseFloat(fWaist.value)||0,chest:parseFloat(fChest.value)||0}); fWeight.value=fWaist.value=fChest.value=''; toast('Saved!'); loadMemberData(); }
     async function addCalCustom() { const food_name=cName.value.trim(), calories=Number(cCal.value); if(!food_name||!calories) return toast('Food & kcal daalo'); await db.from('food_logs').insert({member_id:currentMember.id,meal:cMeal.value,food_name,calories,protein:Number(cPro.value)||0,carbs:Number(cCarb.value)||0,fat:Number(cFat.value)||0}); cName.value=cCal.value=cPro.value=cCarb.value=cFat.value=''; toast('Food logged!'); loadMemberData(); }
     async function deleteFoodLog(id) { await db.from('food_logs').delete().eq('id',id); loadMemberData(); }
 
     (async () => {
+      setTheme(localStorage.getItem('C97_THEME') || 'dark');
       syncPlanDropdowns();
       const raw = localStorage.getItem('C97_SESSION');
       if (!raw) return;
       const sess = JSON.parse(raw);
-      if (sess.role === 'owner') return openOwnerApp();
+      if (sess.role === 'owner') { currentStaff = null; return openOwnerApp(); }
+      if (sess.role === 'staff' && sess.phone) {
+        const { data: inv } = await db.from('staff_invites').select('*').eq('mobile', sess.phone).maybeSingle();
+        if (inv) { currentStaff = inv; return openOwnerApp(); }
+      }
       if (sess.role === 'member' && sess.id) {
         const { data } = await db.from('members').select('*').eq('id', sess.id).maybeSingle();
         if (data) { currentMember = data; openMemberApp(); }
