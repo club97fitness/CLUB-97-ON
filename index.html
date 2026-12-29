@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLUB 97 FITNESS — Unified Gym System (v9)</title>
+  <title>CLUB 97 FITNESS — Unified Gym System (v10)</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#06B6D4" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -36,6 +36,7 @@
     .field { margin-bottom:12px; }
     .field label { display:block; font-size:0.8rem; color:var(--muted); margin-bottom:5px; }
     input, select, textarea { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:0.9rem; font-family:inherit; }
+    textarea { min-height:70px; resize:vertical; }
     .btn { border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:9px 14px; border-radius:10px; cursor:pointer; font-size:0.85rem; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
     .btn:hover { border-color:var(--accent); }
     .btn.primary { background:linear-gradient(135deg,#06B6D4,#0284C7); color:#04121A; border-color:transparent; font-weight:700; }
@@ -76,7 +77,8 @@
     .card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
     .card-head h3 { margin:0; font-size:0.98rem; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:14px; }
-    .form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px; }
+    .form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px; align-items:center; }
+    .table-wrap { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:0.85rem; }
     th, td { padding:9px 8px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
     th { color:var(--muted); font-size:0.78rem; }
@@ -88,10 +90,13 @@
     .feed-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.84rem; }
     .feed-row:last-child { border-bottom:0; }
     .alert-pill { padding:3px 8px; border-radius:999px; font-size:0.72rem; background:rgba(245,158,11,0.16); color:var(--warn); }
+    .capture-note { font-size:0.78rem; color:var(--ok); margin-top:4px; }
+    .danger-zone { border:1px solid rgba(239,68,68,0.4); background:rgba(239,68,68,0.05); border-radius:12px; padding:14px; margin-top:12px; }
 
     /* Modal & Toast */
-    .modal-backdrop { position:fixed; inset:0; background:rgba(2,8,18,0.72); display:flex; align-items:center; justify-content:center; padding:18px; z-index:500; }
-    .modal-card { width:100%; max-width:520px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(2,8,18,0.75); display:flex; align-items:center; justify-content:center; padding:18px; z-index:500; overflow-y:auto; }
+    .modal-card { width:100%; max-width:540px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; max-height:90vh; overflow-y:auto; }
+    .modal-card.wide { max-width:860px; }
     .toast { position:fixed; top:18px; left:50%; transform:translate(-50%,-14px); max-width:min(94vw,520px); background:var(--surface); border:1px solid var(--accent); padding:13px 20px; border-radius:12px; opacity:0; transition:0.25s; z-index:9999; text-align:center; font-size:0.9rem; }
     .toast.show { opacity:1; transform:translate(-50%,0); }
 
@@ -133,7 +138,7 @@
     <aside class="sidebar">
       <div class="sidebar-brand">
         <div class="brand-mark">97</div>
-        <div><strong style="color:var(--accent-2);font-size:0.95rem;">CLUB 97 FITNESS</strong><br/><small style="color:var(--muted);font-size:0.74rem;">Owner Console v9</small></div>
+        <div><strong style="color:var(--accent-2);font-size:0.95rem;">CLUB 97 FITNESS</strong><br/><small style="color:var(--muted);font-size:0.74rem;">Owner Console v10</small></div>
       </div>
       <button class="nav-btn active" onclick="showOwnerTab('oDash',this)">Dashboard</button>
       <button class="nav-btn" onclick="showOwnerTab('oMembers',this)">Members</button>
@@ -146,7 +151,7 @@
       <button class="nav-btn" onclick="showOwnerTab('oPT',this)">Personal Training</button>
       <button class="nav-btn" onclick="showOwnerTab('oReports',this)">Reports</button>
       <button class="nav-btn" onclick="showOwnerTab('oSettings',this)">Settings & Ref Key</button>
-      <button class="nav-btn" onclick="showOwnerTab('oBackup',this)">Backup</button>
+      <button class="nav-btn" onclick="showOwnerTab('oBackup',this)">Backup & Reset</button>
       <button class="nav-btn" onclick="logout()" style="margin-top:auto;color:var(--bad);">Logout</button>
     </aside>
 
@@ -182,27 +187,46 @@
         <div id="oMembers" class="o-tab hidden">
           <h2 class="page-title">Members & Registration</h2>
           <div class="card">
+            <h3 style="margin:0 0 10px;">Register New Member</h3>
             <div class="form-row">
-              <input id="regName" placeholder="Full Name" />
-              <input id="regPhone" maxlength="10" placeholder="10-digit Mobile" />
+              <input id="regName" placeholder="Full Name *" />
+              <input id="regPhone" maxlength="10" placeholder="10-digit Mobile *" />
               <select id="regShift"><option>Morning</option><option>Evening</option></select>
               <select id="regPlan"></select>
-              <input id="regPhotoFile" type="file" accept="image/*" capture="environment" />
-              <button class="btn primary" onclick="registerMember()">Register</button>
+              <select id="regStatus"><option>Active</option><option>Pending</option><option>Expired</option></select>
             </div>
+            <div class="form-row">
+              <input id="regStartDate" type="date" title="Start Date" />
+              <input id="regExpiryDate" type="date" title="Expiry Date" />
+              <input id="regPaid" type="number" placeholder="Paid Amount (₹)" />
+              <input id="regCalGoal" type="number" value="2400" placeholder="Calorie Goal" />
+              <input id="regTrainer" placeholder="Trainer Name" />
+            </div>
+            <div class="form-row">
+              <input id="regAddress" placeholder="Address / Locality" />
+              <input id="regWorkout" placeholder="Workout Plan" />
+              <input id="regDiet" placeholder="Diet Plan" />
+              <input id="regNotes" placeholder="Medical / Notes" />
+            </div>
+            <div class="form-row">
+              <input id="regPhotoFile" type="file" accept="image/*" capture="environment" />
+              <button class="btn sm" type="button" onclick="openCameraModal((file) => { window._pendingRegPhoto = file; regPhotoStatus.textContent = 'Camera photo ready: ' + file.name; toast('Member photo captured!'); })">Camera</button>
+              <button class="btn primary" onclick="registerMember()">Register Member</button>
+            </div>
+            <div id="regPhotoStatus" class="capture-note"></div>
           </div>
-          <div class="card"><table><thead><tr><th>Photo</th><th>ID</th><th>Name</th><th>Mobile</th><th>Shift</th><th>Plan</th><th>Workout/Diet</th><th>Status</th></tr></thead><tbody id="oMembersTable"></tbody></table></div>
+          <div class="card table-wrap"><table><thead><tr><th>Photo</th><th>ID</th><th>Name</th><th>Mobile</th><th>Shift</th><th>Plan</th><th>Expiry</th><th>Status</th><th>Action</th></tr></thead><tbody id="oMembersTable"></tbody></table></div>
         </div>
 
         <div id="oLeads" class="o-tab hidden">
           <h2 class="page-title">Leads / Enquiries</h2>
           <div class="card"><div class="form-row"><input id="lName" placeholder="Name" /><input id="lPhone" placeholder="Phone" /><select id="lSource"><option>Walk-in</option><option>Instagram</option><option>WhatsApp</option><option>Referral</option></select><input id="lRef" placeholder="Referred By" /><button class="btn primary" onclick="addLead()">Add Lead</button></div></div>
-          <div class="card"><table><thead><tr><th>Name</th><th>Phone</th><th>Source</th><th>Ref</th><th>Status</th></tr></thead><tbody id="oLeadsTable"></tbody></table></div>
+          <div class="card table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Source</th><th>Ref</th><th>Status</th></tr></thead><tbody id="oLeadsTable"></tbody></table></div>
         </div>
 
         <div id="oAtt" class="o-tab hidden">
           <h2 class="page-title">Attendance Logs</h2>
-          <div class="card"><table><thead><tr><th>Date</th><th>Member</th><th>Shift</th><th>Method</th><th>Status</th></tr></thead><tbody id="oAttTable"></tbody></table></div>
+          <div class="card table-wrap"><table><thead><tr><th>Date</th><th>Member</th><th>Shift</th><th>Method</th><th>Status</th></tr></thead><tbody id="oAttTable"></tbody></table></div>
         </div>
 
         <div id="oPlans" class="o-tab hidden">
@@ -222,19 +246,19 @@
 
         <div id="oPayments" class="o-tab hidden">
           <h2 class="page-title">Accounts & Payments (Approve / Reject / Void)</h2>
-          <div class="card"><table><thead><tr><th>Date</th><th>Member</th><th>Plan</th><th>Amount</th><th>UTR</th><th>Proof</th><th>Status</th><th>Action</th></tr></thead><tbody id="oPaymentsTable"></tbody></table></div>
+          <div class="card table-wrap"><table><thead><tr><th>Date</th><th>Member</th><th>Plan</th><th>Amount</th><th>UTR</th><th>Proof</th><th>Status</th><th>Action</th></tr></thead><tbody id="oPaymentsTable"></tbody></table></div>
         </div>
 
         <div id="oExpenses" class="o-tab hidden">
           <h2 class="page-title">Expenses</h2>
           <div class="card"><div class="form-row"><input id="eCat" placeholder="Category" /><input id="eDesc" placeholder="Notes" /><input id="eAmt" type="number" placeholder="Amount (₹)" /><button class="btn primary" onclick="addExpense()">Save Expense</button></div></div>
-          <div class="card"><table><thead><tr><th>Date</th><th>Category</th><th>Notes</th><th>Amount</th></tr></thead><tbody id="oExpensesTable"></tbody></table></div>
+          <div class="card table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Notes</th><th>Amount</th></tr></thead><tbody id="oExpensesTable"></tbody></table></div>
         </div>
 
         <div id="oStaff" class="o-tab hidden">
           <h2 class="page-title">Staff & Invites</h2>
           <div class="card"><div class="form-row"><input id="sMobile" maxlength="10" placeholder="10-digit Staff Mobile" /><select id="sRole"><option value="staff">Staff</option><option value="partner">Partner</option></select><button class="btn primary" onclick="addStaffInvite()">Save Invite</button></div></div>
-          <div class="card"><table><thead><tr><th>Mobile</th><th>Role</th><th>Status</th></tr></thead><tbody id="oStaffTable"></tbody></table></div>
+          <div class="card table-wrap"><table><thead><tr><th>Mobile</th><th>Role</th><th>Status</th></tr></thead><tbody id="oStaffTable"></tbody></table></div>
         </div>
 
         <div id="oPT" class="o-tab hidden">
@@ -258,8 +282,22 @@
         </div>
 
         <div id="oBackup" class="o-tab hidden">
-          <h2 class="page-title">Backup</h2>
-          <div class="card"><button class="btn primary" onclick="exportJsonBackup()">Download JSON Snapshot</button></div>
+          <h2 class="page-title">Backup & Clear Data</h2>
+          <div class="card">
+            <h3 style="margin:0 0 8px;">Export Backup</h3>
+            <p style="color:var(--muted);font-size:0.84rem;margin:0 0 12px;">Reset se pehle poora JSON backup download kar lo.</p>
+            <button class="btn primary" onclick="exportJsonBackup()">Download JSON Snapshot</button>
+            <button class="btn" onclick="clearLocalCache()">Clear Local Cache & Logout</button>
+          </div>
+          <div class="danger-zone">
+            <h3 style="margin:0 0 6px;color:var(--bad);">Danger Zone — Clear Cloud Data</h3>
+            <p style="color:var(--muted);font-size:0.82rem;margin:0 0 10px;">Confirm karne ke liye <strong>RESET</strong> type karo.</p>
+            <div class="form-row" style="max-width:460px;">
+              <input id="resetConfirmInput" placeholder="Type RESET to confirm" />
+              <button class="btn warn" onclick="resetCloudLogs()">Clear Logs (Keep Members)</button>
+              <button class="btn danger" onclick="resetAllCloudData()">Wipe All (Incl. Members)</button>
+            </div>
+          </div>
         </div>
       </main>
     </div>
@@ -292,28 +330,39 @@
             <div style="flex:1;min-width:220px;">
               <strong id="mProfileTitle" style="font-size:1.05rem;">Member</strong>
               <div id="mCoachingInfo" style="color:var(--muted);font-size:0.84rem;margin-top:4px;"></div>
-              <div class="form-row" style="margin-top:8px;max-width:420px;">
+              <div class="form-row" style="margin-top:8px;max-width:520px;">
                 <input id="mPhotoFile" type="file" accept="image/*" capture="environment" />
+                <button class="btn sm" type="button" onclick="openCameraModal(async (file) => { const url = await uploadToBucket(file, 'members/' + currentMember.id); if (url) { await db.from('members').update({ photo_url: url }).eq('id', currentMember.id); currentMember.photo_url = url; mAvatarLg.src = url; toast('Camera photo saved!'); } })">Camera</button>
                 <button class="btn sm primary" onclick="uploadMemberPhoto()">Upload Photo</button>
               </div>
             </div>
           </div>
           <div class="grid" id="mKpis"></div>
-          <div class="card"><h3>My Payments</h3><table><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>UTR</th><th>Status</th></tr></thead><tbody id="mPayTable"></tbody></table></div>
+          <div class="card table-wrap"><h3>My Payments</h3><table><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>UTR</th><th>Status</th></tr></thead><tbody id="mPayTable"></tbody></table></div>
         </div>
 
         <div id="mRenew" class="m-tab hidden">
-          <div class="card"><h3>Submit Renewal UTR</h3><div class="form-row"><select id="mPlanSel"></select><input id="mUtrInput" placeholder="UTR / Ref" /><input id="mReceiptFile" type="file" accept="image/*" capture="environment" /><button class="btn primary" onclick="submitMemberUtr()">Submit</button></div></div>
+          <div class="card">
+            <h3>Submit Renewal UTR</h3>
+            <div class="form-row">
+              <select id="mPlanSel"></select>
+              <input id="mUtrInput" placeholder="UTR / Ref" />
+              <input id="mReceiptFile" type="file" accept="image/*" capture="environment" />
+              <button class="btn sm" type="button" onclick="openCameraModal((file) => { window._pendingReceiptFile = file; mReceiptStatus.textContent = 'Receipt ready: ' + file.name; toast('Receipt captured!'); })">Camera</button>
+              <button class="btn primary" onclick="submitMemberUtr()">Submit</button>
+            </div>
+            <div id="mReceiptStatus" class="capture-note"></div>
+          </div>
         </div>
 
         <div id="mAtt" class="m-tab hidden">
           <div class="card"><h3>Mark Attendance</h3><div class="form-row"><input id="mQrInput" value="BHADSON123-QR" /><button class="btn primary" onclick="markMemberAtt()">Mark Present</button></div></div>
-          <div class="card"><table><thead><tr><th>Date</th><th>Method</th><th>Status</th></tr></thead><tbody id="mAttTable"></tbody></table></div>
+          <div class="card table-wrap"><table><thead><tr><th>Date</th><th>Method</th><th>Status</th></tr></thead><tbody id="mAttTable"></tbody></table></div>
         </div>
 
         <div id="mFit" class="m-tab hidden">
           <div class="card"><h3>Fitness Logs</h3><div class="form-row"><input id="fWeight" type="number" step="0.1" placeholder="Weight (kg)" /><input id="fWaist" type="number" step="0.1" placeholder="Waist (in)" /><input id="fChest" type="number" step="0.1" placeholder="Chest (in)" /><button class="btn primary" onclick="saveMemberFitness()">Save</button></div></div>
-          <div class="card"><table><thead><tr><th>Date</th><th>Weight</th><th>Waist</th><th>Chest</th></tr></thead><tbody id="mFitTable"></tbody></table></div>
+          <div class="card table-wrap"><table><thead><tr><th>Date</th><th>Weight</th><th>Waist</th><th>Chest</th></tr></thead><tbody id="mFitTable"></tbody></table></div>
         </div>
 
         <div id="mCal" class="m-tab hidden">
@@ -330,21 +379,85 @@
             </div>
             <div id="cSummary" style="color:var(--accent-2);font-weight:600;margin-top:8px;"></div>
           </div>
-          <div class="card"><table><thead><tr><th>Date</th><th>Meal</th><th>Food</th><th>kcal</th><th>P/C/F</th><th>Action</th></tr></thead><tbody id="mCalTable"></tbody></table></div>
+          <div class="card table-wrap"><table><thead><tr><th>Date</th><th>Meal</th><th>Food</th><th>kcal</th><th>P/C/F</th><th>Action</th></tr></thead><tbody id="mCalTable"></tbody></table></div>
         </div>
       </main>
     </div>
   </div>
 
-  <!-- QUICK ADD MODAL -->
+  <!-- QUICK ADD MODAL (EXTENDED FIELDS) -->
   <div id="quickAddModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeQuickAddMember()">
     <div class="modal-card">
       <div class="card-head"><h3>Quick Add Member</h3><button class="btn sm" onclick="closeQuickAddMember()">Close</button></div>
-      <div class="field"><label>Full Name</label><input id="qName" /></div>
-      <div class="field"><label>Mobile</label><input id="qPhone" maxlength="10" /></div>
-      <div class="form-row"><select id="qShift"><option>Morning</option><option>Evening</option></select><select id="qPlan"></select></div>
-      <div class="field"><label>Photo</label><input id="qPhoto" type="file" accept="image/*" capture="environment" /></div>
-      <button class="btn primary" style="width:100%;" onclick="submitQuickAddMember()">Save</button>
+      <div class="form-row">
+        <div class="field"><label>Full Name *</label><input id="qName" /></div>
+        <div class="field"><label>Mobile *</label><input id="qPhone" maxlength="10" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Shift</label><select id="qShift"><option>Morning</option><option>Evening</option></select></div>
+        <div class="field"><label>Plan</label><select id="qPlan"></select></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Start Date</label><input id="qStartDate" type="date" /></div>
+        <div class="field"><label>Expiry Date</label><input id="qExpiryDate" type="date" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Paid (₹)</label><input id="qPaid" type="number" placeholder="0" /></div>
+        <div class="field"><label>Trainer</label><input id="qTrainer" placeholder="Optional" /></div>
+      </div>
+      <div class="field"><label>Address / Notes</label><input id="qNotes" placeholder="Address, injuries, notes..." /></div>
+      <div class="field">
+        <label>Photo</label>
+        <div class="form-row">
+          <input id="qPhoto" type="file" accept="image/*" capture="environment" />
+          <button class="btn sm" type="button" onclick="openCameraModal((file) => { window._pendingRegPhoto = file; qPhotoStatus.textContent = 'Camera photo ready: ' + file.name; toast('Photo captured!'); })">Camera</button>
+        </div>
+        <div id="qPhotoStatus" class="capture-note"></div>
+      </div>
+      <button class="btn primary" style="width:100%;" onclick="submitQuickAddMember()">Save Member</button>
+    </div>
+  </div>
+
+  <!-- ADMIN MEMBER INSPECTOR MODAL -->
+  <div id="memberInspectorModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeMemberInspector()">
+    <div class="modal-card wide">
+      <div class="card-head">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img id="inspAvatar" class="avatar-lg" alt="Member" />
+          <div>
+            <h3 id="inspTitle" style="margin:0;">Member Details</h3>
+            <small id="inspMeta" style="color:var(--muted);"></small>
+          </div>
+        </div>
+        <button class="btn sm" onclick="closeMemberInspector()">Close</button>
+      </div>
+      <div class="card" style="margin-bottom:10px;" id="inspProfileBox"></div>
+      <div class="grid" style="margin-bottom:10px;">
+        <div class="card table-wrap" style="margin-bottom:0;"><h4 style="margin:0 0 8px;">Payments</h4><table><thead><tr><th>Date</th><th>Plan</th><th>₹</th><th>UTR</th><th>Status</th></tr></thead><tbody id="inspPayBody"></tbody></table></div>
+        <div class="card table-wrap" style="margin-bottom:0;"><h4 style="margin:0 0 8px;">Attendance</h4><table><thead><tr><th>Date</th><th>Method</th><th>Status</th></tr></thead><tbody id="inspAttBody"></tbody></table></div>
+      </div>
+      <div class="grid" style="margin-bottom:0;">
+        <div class="card table-wrap" style="margin-bottom:0;"><h4 style="margin:0 0 8px;">Fitness Logs</h4><table><thead><tr><th>Date</th><th>Wt</th><th>Waist</th><th>Chest</th></tr></thead><tbody id="inspFitBody"></tbody></table></div>
+        <div class="card table-wrap" style="margin-bottom:0;"><h4 style="margin:0 0 8px;">Food / Macro Logs</h4><table><thead><tr><th>Date</th><th>Meal</th><th>Food</th><th>kcal</th></tr></thead><tbody id="inspFoodBody"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE CAMERA CAPTURE MODAL -->
+  <div id="cameraModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeCameraModal()">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>Capture Photo</h3>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" type="button" onclick="switchCameraFacing()">Flip</button>
+          <button class="btn sm" type="button" onclick="closeCameraModal()">Close</button>
+        </div>
+      </div>
+      <video id="camVideo" autoplay playsinline style="width:100%;border-radius:12px;background:#000;max-height:340px;"></video>
+      <canvas id="camCanvas" class="hidden"></canvas>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn primary" type="button" style="flex:1;" onclick="captureCameraPhoto()">Take Photo</button>
+      </div>
     </div>
   </div>
 
@@ -356,6 +469,7 @@
     const BUCKET = cfg.STORAGE_BUCKET || 'member-photos';
     let loginRole = 'member', currentMember = null, editingPlanId = null, toastTimer = null;
     let ownerCache = { members:[], plans:[], leads:[], payments:[], expenses:[], attendance:[], staff:[] };
+    let camStream = null, camFacing = 'environment', camTargetFn = null;
 
     function toast(msg) {
       const t = document.getElementById('toast');
@@ -367,21 +481,49 @@
       document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       renderCharts();
     }
+    async function openCameraModal(onCaptured) {
+      camTargetFn = onCaptured;
+      cameraModal.classList.remove('hidden');
+      await startCameraStream();
+    }
+    async function startCameraStream() {
+      stopCameraStream();
+      if (!navigator.mediaDevices?.getUserMedia) return toast('Camera API supported nahi hai; file picker use karo.');
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing } }, audio: false });
+        camVideo.srcObject = camStream;
+      } catch (e) {
+        toast('Camera permission allow karo ya Gallery/File choose karo.');
+      }
+    }
+    function stopCameraStream() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } }
+    function closeCameraModal() { stopCameraStream(); cameraModal.classList.add('hidden'); }
+    async function switchCameraFacing() { camFacing = camFacing === 'environment' ? 'user' : 'environment'; await startCameraStream(); }
+    async function captureCameraPhoto() {
+      if (!camStream) return;
+      const w = camVideo.videoWidth || 1280, h = camVideo.videoHeight || 720;
+      camCanvas.width = w; camCanvas.height = h;
+      camCanvas.getContext('2d').drawImage(camVideo, 0, 0, w, h);
+      camCanvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
+        const fn = camTargetFn; closeCameraModal();
+        if (fn) await fn(file);
+      }, 'image/jpeg', 0.88);
+    }
+
     async function sha256(str) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
     }
     function setLoginRole(role) {
       loginRole = role;
-      document.getElementById('roleMemberBtn').classList.toggle('active', role === 'member');
-      document.getElementById('roleOwnerBtn').classList.toggle('active', role === 'owner');
-      document.getElementById('actMobileLabel').textContent = role === 'owner' ? 'Owner Mobile Number' : 'Registered Member Mobile Number';
+      roleMemberBtn.classList.toggle('active', role === 'member');
+      roleOwnerBtn.classList.toggle('active', role === 'owner');
+      actMobileLabel.textContent = role === 'owner' ? 'Owner Mobile Number' : 'Registered Member Mobile Number';
       if (role === 'owner' && !actRefKey.value) actRefKey.value = cfg.DEFAULT_REF_KEY || 'BHADSON123';
     }
-    function toggleAuthMode(isAct) {
-      loginBox.classList.toggle('hidden', isAct);
-      activateBox.classList.toggle('hidden', !isAct);
-    }
+    function toggleAuthMode(isAct) { loginBox.classList.toggle('hidden', isAct); activateBox.classList.toggle('hidden', !isAct); }
     function showOwnerTab(id, btn) {
       document.querySelectorAll('.o-tab').forEach(x => x.classList.add('hidden'));
       document.getElementById(id).classList.remove('hidden');
@@ -395,7 +537,13 @@
     }
     function openQuickAddMember() { quickAddModal.classList.remove('hidden'); }
     function closeQuickAddMember() { quickAddModal.classList.add('hidden'); }
+    function closeMemberInspector() { memberInspectorModal.classList.add('hidden'); }
     function logout() { localStorage.removeItem('C97_SESSION'); location.reload(); }
+    function clearLocalCache() {
+      localStorage.removeItem('C97_SESSION');
+      window._pendingRegPhoto = null; window._pendingReceiptFile = null;
+      toast('Local cache cleared!'); setTimeout(() => location.reload(), 400);
+    }
 
     async function getSettings() {
       const { data } = await db.from('app_settings').select('*').eq('id', 1).maybeSingle();
@@ -457,8 +605,8 @@
     }
 
     function syncPlanDropdowns() {
-      const plans = ownerCache.plans.length ? ownerCache.plans : [{ name:'1 Month', price:1199 },{ name:'3 Months', price:2699 },{ name:'6 Months', price:5199 }];
-      const opts = plans.map(p => `<option value="${p.name}|${p.price}">${p.name} - ₹${Number(p.price).toLocaleString('en-IN')}</option>`).join('');
+      const plans = ownerCache.plans.length ? ownerCache.plans : [{ name:'1 Month', price:1199, duration_days:30 },{ name:'3 Months', price:2699, duration_days:90 },{ name:'6 Months', price:5199, duration_days:180 }];
+      const opts = plans.map(p => `<option value="${p.name}|${p.price}|${p.duration_days||30}">${p.name} - ₹${Number(p.price).toLocaleString('en-IN')}</option>`).join('');
       ['regPlan','qPlan','mPlanSel'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
     }
 
@@ -524,7 +672,15 @@
       oExpiringList.innerHTML = alerts.slice(0,4).map(x => `<div class="feed-row"><span>${x.full_name}</span><span class="alert-pill">${x.password_hash?x.status:'Pending Setup'}</span></div>`).join('') || '<small style="color:var(--muted);">All good</small>';
 
       const fallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Crect width='36' height='36' fill='%23122238'/%3E%3C/svg%3E";
-      oMembersTable.innerHTML = members.map(x => `<tr><td><img class="avatar" src="${x.photo_url||fallback}"/></td><td>${x.id}</td><td>${x.full_name}</td><td>${x.phone}</td><td>${x.shift||'-'}</td><td>${x.plan_name}</td><td>${x.workout_plan||'-'}</td><td><span class="pill">${x.password_hash?'Active':'Pending'}</span></td></tr>`).join('');
+      oMembersTable.innerHTML = members.map(x => `
+        <tr>
+          <td><img class="avatar" src="${x.photo_url||fallback}"/></td>
+          <td>${x.id}</td><td>${x.full_name}</td><td>${x.phone}</td><td>${x.shift||'-'}</td><td>${x.plan_name}</td><td>${x.expiry_date||'-'}</td>
+          <td><span class="pill">${x.status|| (x.password_hash?'Active':'Pending')}</span></td>
+          <td><button class="btn sm" onclick="openMemberInspector('${x.id}')">View</button></td>
+        </tr>
+      `).join('');
+
       oLeadsTable.innerHTML = ownerCache.leads.map(x => `<tr><td>${x.name}</td><td>${x.phone}</td><td>${x.source}</td><td>${x.reference_by||'-'}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
       oAttTable.innerHTML = ownerCache.attendance.map(x => `<tr><td>${x.att_date}</td><td>${x.member_name}</td><td>${x.shift||'-'}</td><td>${x.method}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
 
@@ -559,6 +715,37 @@
       renderCharts();
     }
 
+    async function openMemberInspector(memberId) {
+      const mem = ownerCache.members.find(x => x.id === memberId);
+      if (!mem) return;
+      const fallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='74'%3E%3Crect width='74' height='74' fill='%23122238'/%3E%3C/svg%3E";
+      inspAvatar.src = mem.photo_url || fallback;
+      inspTitle.textContent = `${mem.full_name} (${mem.id})`;
+      inspMeta.textContent = `${mem.phone} • ${mem.shift || '-'} • ${mem.plan_name} • ${mem.status}`;
+      inspProfileBox.innerHTML = `
+        <strong>Address:</strong> ${mem.address || '—'} &nbsp;|&nbsp;
+        <strong>Start:</strong> ${mem.start_date || '—'} &nbsp;|&nbsp;
+        <strong>Expiry:</strong> ${mem.expiry_date || '—'} &nbsp;|&nbsp;
+        <strong>Paid:</strong> ₹${Number(mem.paid_amount||0).toLocaleString('en-IN')} / ₹${Number(mem.fees||0).toLocaleString('en-IN')}<br/>
+        <strong>Trainer:</strong> ${mem.trainer || '—'} &nbsp;|&nbsp;
+        <strong>Workout:</strong> ${mem.workout_plan || '—'} &nbsp;|&nbsp;
+        <strong>Diet:</strong> ${mem.diet_plan || '—'} &nbsp;|&nbsp;
+        <strong>Calorie Goal:</strong> ${mem.calorie_goal || 2400} kcal<br/>
+        <strong>Notes:</strong> ${mem.notes || '—'}
+      `;
+      memberInspectorModal.classList.remove('hidden');
+      const [p,a,f,c] = await Promise.all([
+        db.from('payments').select('*').eq('member_id',memberId).order('created_at',{ascending:false}),
+        db.from('attendance').select('*').eq('member_id',memberId).order('created_at',{ascending:false}),
+        db.from('fitness_logs').select('*').eq('member_id',memberId).order('created_at',{ascending:false}),
+        db.from('food_logs').select('*').eq('member_id',memberId).order('created_at',{ascending:false})
+      ]);
+      inspPayBody.innerHTML = (p.data||[]).map(x=>`<tr><td>${x.payment_date}</td><td>${x.plan_name}</td><td>₹${x.amount}</td><td>${x.utr_ref}</td><td>${x.status}</td></tr>`).join('') || '<tr><td colspan="5">No payments</td></tr>';
+      inspAttBody.innerHTML = (a.data||[]).map(x=>`<tr><td>${x.att_date}</td><td>${x.method}</td><td>${x.status}</td></tr>`).join('') || '<tr><td colspan="3">No attendance</td></tr>';
+      inspFitBody.innerHTML = (f.data||[]).map(x=>`<tr><td>${x.log_date}</td><td>${x.weight}</td><td>${x.waist}</td><td>${x.chest}</td></tr>`).join('') || '<tr><td colspan="4">No logs</td></tr>';
+      inspFoodBody.innerHTML = (c.data||[]).map(x=>`<tr><td>${x.log_date}</td><td>${x.meal}</td><td>${x.food_name}</td><td>${x.calories}</td></tr>`).join('') || '<tr><td colspan="4">No food logs</td></tr>';
+    }
+
     function renderCharts() {
       const rev = document.getElementById('revenueChart'), peak = document.getElementById('peakChart');
       if (!rev || !peak) return;
@@ -580,27 +767,77 @@
       });
     }
 
+    function calcExpiry(days) {
+      const d = new Date(); d.setDate(d.getDate() + (Number(days)||30));
+      return d.toISOString().slice(0,10);
+    }
+
     async function registerMember() {
       const name = regName.value.trim(), phone = regPhone.value.trim();
       if (!name || phone.length < 10) return toast('Valid name & mobile daalo');
-      const [plan_name, fees] = regPlan.value.split('|');
+      const [plan_name, fees, days] = regPlan.value.split('|');
       const memId = 'MEM-' + Math.floor(1000 + Math.random()*9000);
-      const photo_url = await uploadToBucket(regPhotoFile.files?.[0], `members/${memId}`);
-      const { error } = await db.from('members').insert({ id:memId, full_name:name, phone, shift:regShift.value, plan_name, fees:+fees, status:'Active', photo_url });
+      const photoFile = regPhotoFile.files?.[0] || window._pendingRegPhoto || null;
+      const photo_url = await uploadToBucket(photoFile, `members/${memId}`);
+      const payload = {
+        id:memId, full_name:name, phone, shift:regShift.value, plan_name, fees:+fees,
+        paid_amount:Number(regPaid.value)||0, status:regStatus.value||'Active',
+        start_date:regStartDate.value||new Date().toISOString().slice(0,10),
+        expiry_date:regExpiryDate.value||calcExpiry(days),
+        address:regAddress.value.trim(), trainer:regTrainer.value.trim(),
+        workout_plan:regWorkout.value.trim(), diet_plan:regDiet.value.trim(),
+        calorie_goal:Number(regCalGoal.value)||2400, notes:regNotes.value.trim(), photo_url
+      };
+      const { error } = await db.from('members').insert(payload);
       if (error) return toast(error.message);
-      regName.value = regPhone.value = regPhotoFile.value = '';
+      regName.value = regPhone.value = regPhotoFile.value = regPaid.value = regAddress.value = regTrainer.value = regWorkout.value = regDiet.value = regNotes.value = '';
+      window._pendingRegPhoto = null; regPhotoStatus.textContent = '';
       toast('Member registered!'); loadOwnerData();
     }
+
     async function submitQuickAddMember() {
       const name = qName.value.trim(), phone = qPhone.value.trim();
       if (!name || phone.length < 10) return toast('Valid name & mobile daalo');
-      const [plan_name, fees] = qPlan.value.split('|');
+      const [plan_name, fees, days] = qPlan.value.split('|');
       const memId = 'MEM-' + Math.floor(1000 + Math.random()*9000);
-      const photo_url = await uploadToBucket(qPhoto.files?.[0], `members/${memId}`);
-      const { error } = await db.from('members').insert({ id:memId, full_name:name, phone, shift:qShift.value, plan_name, fees:+fees, status:'Active', photo_url });
+      const photoFile = qPhoto.files?.[0] || window._pendingRegPhoto || null;
+      const photo_url = await uploadToBucket(photoFile, `members/${memId}`);
+      const { error } = await db.from('members').insert({
+        id:memId, full_name:name, phone, shift:qShift.value, plan_name, fees:+fees,
+        paid_amount:Number(qPaid.value)||0, status:'Active',
+        start_date:qStartDate.value||new Date().toISOString().slice(0,10),
+        expiry_date:qExpiryDate.value||calcExpiry(days),
+        trainer:qTrainer.value.trim(), notes:qNotes.value.trim(), photo_url
+      });
       if (error) return toast(error.message);
-      qName.value = qPhone.value = qPhoto.value = ''; closeQuickAddMember(); toast('Member added!'); loadOwnerData();
+      qName.value = qPhone.value = qPhoto.value = qPaid.value = qTrainer.value = qNotes.value = '';
+      window._pendingRegPhoto = null; qPhotoStatus.textContent = '';
+      closeQuickAddMember(); toast('Member added!'); loadOwnerData();
     }
+
+    async function resetCloudLogs() {
+      if (resetConfirmInput.value.trim() !== 'RESET') return toast('Confirm karne ke liye RESET type karo');
+      exportJsonBackup();
+      await Promise.all([
+        db.from('food_logs').delete().neq('id','00000000-0000-0000-0000-000000000000'),
+        db.from('fitness_logs').delete().neq('id','00000000-0000-0000-0000-000000000000'),
+        db.from('attendance').delete().neq('id','00000000-0000-0000-0000-000000000000'),
+        db.from('payments').delete().neq('id','00000000-0000-0000-0000-000000000000'),
+        db.from('expenses').delete().neq('id','00000000-0000-0000-0000-000000000000'),
+        db.from('leads').delete().neq('id','00000000-0000-0000-0000-000000000000')
+      ]);
+      resetConfirmInput.value = '';
+      toast('Cloud logs cleared (backup downloaded)!'); loadOwnerData();
+    }
+
+    async function resetAllCloudData() {
+      if (resetConfirmInput.value.trim() !== 'RESET') return toast('Confirm karne ke liye RESET type karo');
+      exportJsonBackup();
+      await resetCloudLogs();
+      await db.from('members').delete().neq('id','');
+      toast('All cloud data wiped (backup downloaded)!'); loadOwnerData();
+    }
+
     function editPlan(id) {
       const p = ownerCache.plans.find(x=>x.id===id); if (!p) return;
       editingPlanId = id; pName.value = p.name; pPrice.value = p.price; pDuration.value = p.duration_days; pDesc.value = p.description||''; planCancelBtn.classList.remove('hidden');
@@ -621,7 +858,7 @@
     async function addStaffInvite() { const m = sMobile.value.trim(); if (m.length<10) return toast('10-digit mobile daalo'); await db.from('staff_invites').upsert({ mobile:m, role:sRole.value, status:'invited' }); sMobile.value=''; toast('Invite saved'); loadOwnerData(); }
     async function saveMemberCoaching() { await db.from('members').update({ trainer:ptTrainer.value.trim(), workout_plan:ptWorkout.value.trim(), diet_plan:ptDiet.value.trim() }).eq('id', ptMemberSel.value); ptTrainer.value=ptWorkout.value=ptDiet.value=''; toast('Workout/Diet assigned'); loadOwnerData(); }
     async function updateSettings() { await db.from('app_settings').upsert({ id:1, gym_name:setGymName.value.trim()||'CLUB 97 FITNESS', reference_key:setRefKey.value.trim()||'BHADSON123', updated_at:new Date().toISOString() }); toast('Settings updated'); loadOwnerData(); }
-    function exportJsonBackup() { const b = new Blob([JSON.stringify(ownerCache,null,2)],{type:'application/json'}); const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='club97-v9-backup.json'; a.click(); }
+    function exportJsonBackup() { const b = new Blob([JSON.stringify(ownerCache,null,2)],{type:'application/json'}); const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='club97-v10-backup.json'; a.click(); }
 
     async function loadMemberData() {
       const [p,a,f,c,pl] = await Promise.all([
@@ -642,7 +879,7 @@
       mCalTable.innerHTML = foods.map(x=>`<tr><td>${x.log_date}</td><td>${x.meal}</td><td>${x.food_name}</td><td>${x.calories}</td><td>${x.protein}/${x.carbs}/${x.fat}</td><td><button class="btn danger sm" onclick="deleteFoodLog('${x.id}')">Del</button></td></tr>`).join('');
     }
     async function uploadMemberPhoto() { const file=mPhotoFile.files?.[0]; if(!file) return toast('Photo select karo'); const url=await uploadToBucket(file,`members/${currentMember.id}`); if(!url) return; await db.from('members').update({photo_url:url}).eq('id',currentMember.id); currentMember.photo_url=url; mAvatarLg.src=url; toast('Photo updated!'); }
-    async function submitMemberUtr() { const utr=mUtrInput.value.trim(); if(utr.length<6) return toast('Valid UTR daalo'); const [plan_name,amount]=mPlanSel.value.split('|'); const url=await uploadToBucket(mReceiptFile.files?.[0],`receipts/${currentMember.id}`); await db.from('payments').insert({member_id:currentMember.id,member_name:currentMember.full_name,plan_name,amount:+amount,utr_ref:utr,receipt_url:url,status:'pending_verification'}); mUtrInput.value=''; toast('UTR submitted!'); loadMemberData(); }
+    async function submitMemberUtr() { const utr=mUtrInput.value.trim(); if(utr.length<6) return toast('Valid UTR daalo'); const [plan_name,amount]=mPlanSel.value.split('|'); const rFile=mReceiptFile.files?.[0]||window._pendingReceiptFile||null; const url=await uploadToBucket(rFile,`receipts/${currentMember.id}`); await db.from('payments').insert({member_id:currentMember.id,member_name:currentMember.full_name,plan_name,amount:+amount,utr_ref:utr,receipt_url:url,status:'pending_verification'}); mUtrInput.value=''; mReceiptFile.value=''; window._pendingReceiptFile=null; mReceiptStatus.textContent=''; toast('UTR submitted!'); loadMemberData(); }
     async function markMemberAtt() { await db.from('attendance').insert({member_id:currentMember.id,member_name:currentMember.full_name,shift:currentMember.shift,method:'QR ('+mQrInput.value.trim()+')',status:'Present'}); toast('Attendance marked!'); loadMemberData(); }
     async function saveMemberFitness() { const w=parseFloat(fWeight.value); if(!w) return toast('Weight daalo'); await db.from('fitness_logs').insert({member_id:currentMember.id,weight:w,waist:parseFloat(fWaist.value)||0,chest:parseFloat(fChest.value)||0}); fWeight.value=fWaist.value=fChest.value=''; toast('Saved!'); loadMemberData(); }
     async function addCalCustom() { const food_name=cName.value.trim(), calories=Number(cCal.value); if(!food_name||!calories) return toast('Food & kcal daalo'); await db.from('food_logs').insert({member_id:currentMember.id,meal:cMeal.value,food_name,calories,protein:Number(cPro.value)||0,carbs:Number(cCarb.value)||0,fat:Number(cFat.value)||0}); cName.value=cCal.value=cPro.value=cCarb.value=cFat.value=''; toast('Food logged!'); loadMemberData(); }
