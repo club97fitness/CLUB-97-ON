@@ -19,7 +19,16 @@
       --bg:#EEF3F9; --surface:#FFFFFF; --surface-2:#F4F7FB;
       --border:rgba(15,23,42,0.12); --text:#0F172A; --muted:#475569;
       --accent:#0284C7; --accent-2:#0EA5E9; --accent-soft:rgba(2,132,199,0.12);
-    }
+    }html[data-theme="emerald"] {
+  --bg:#061410; --surface:#0B211A; --surface-2:#102F25;
+  --border:rgba(52,211,153,0.18); --text:#ECFDF5; --muted:#86EFAC;
+  --accent:#10B981; --accent-2:#34D399; --accent-soft:rgba(16,185,129,0.16);
+}
+html[data-theme="amber"] {
+  --bg:#141007; --surface:#221A0B; --surface-2:#312410;
+  --border:rgba(251,191,36,0.2); --text:#FFFBEB; --muted:#FCD34D;
+  --accent:#F59E0B; --accent-2:#FBBF24; --accent-soft:rgba(245,158,11,0.16);
+}
     * { box-sizing:border-box; }
     body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
     .hidden { display:none !important; }
