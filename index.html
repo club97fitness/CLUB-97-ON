@@ -170,6 +170,12 @@ html[data-theme="amber"] {
         <div class="top-actions">
           <button class="btn sm" onclick="loadOwnerData()">Refresh</button>
           <button class="btn sm" onclick="toggleTheme()">Theme</button>
+          <select class="theme-select" onchange="setTheme(this.value)" style="width:auto;padding:6px 10px;font-size:0.78rem;">
+  <option value="dark">Cyan Dark</option>
+  <option value="emerald">Emerald Fit</option>
+  <option value="amber">Amber Pro</option>
+  <option value="light">Light Clean</option>
+</select>
           <button class="btn primary sm" onclick="openQuickAddMember()">+ Add Member</button>
           <div class="admin-chip" id="ownerChipMobile">Admin</div>
         </div>
@@ -330,7 +336,16 @@ html[data-theme="amber"] {
     <div class="main-col">
       <header class="topbar">
         <h2 style="margin:0;font-size:1.1rem;">Member Portal</h2>
-        <div class="top-actions"><button class="btn sm" onclick="loadMemberData()">Refresh</button><button class="btn sm" onclick="toggleTheme()">Theme</button></div>
+<div class="top-actions">
+  <button class="btn sm" onclick="loadMemberData()">Refresh</button>
+  <select class="theme-select" onchange="setTheme(this.value)" style="width:auto;padding:6px 10px;font-size:0.78rem;">
+    <option value="dark">Cyan Dark</option>
+    <option value="emerald">Emerald Fit</option>
+    <option value="amber">Amber Pro</option>
+    <option value="light">Light Clean</option>
+  </select>
+  <button class="btn sm" onclick="toggleTheme()">Theme</button>
+</div>
       </header>
       <main class="main">
         <div id="mDash" class="m-tab">
