@@ -7,6 +7,7 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#06B6D4" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="./config.js"></script>
   <style>
     :root {
@@ -1041,7 +1042,7 @@
     async function updateSettings() { const s = await getSettings(); await db.from('app_settings').upsert({ id:1, gym_name:setGymName.value.trim()||'CLUB 97 FITNESS', reference_key:setRefKey.value.trim()||'BHADSON123', owner_mobile:s.owner_mobile||cfg.OWNER_MOBILE||'8847417575', owner_password_hash:s.owner_password_hash||null, gym_qr_token:s.gym_qr_token||cfg.GYM_QR_TOKEN||'CLUB97-BHADSON123-ATT', updated_at:new Date().toISOString() }); toast('Settings updated'); loadOwnerData(); }
     function exportJsonBackup() { const b = new Blob([JSON.stringify(ownerCache,null,2)],{type:'application/json'}); const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='club97-v11-backup.json'; a.click(); }
 
-    /* Member QR Scanner */
+    /* Member QR Scanner (BarcodeDetector + jsQR fallback for Safari/iOS) */
     async function startQrScanner() {
       stopQrScanner();
       if (!navigator.mediaDevices?.getUserMedia) return toast('Camera QR scan supported nahi hai; token manually paste karo.');
@@ -1052,20 +1053,33 @@
         qrVideo.srcObject = qrStream;
         if ('BarcodeDetector' in window) qrDetector = new BarcodeDetector({ formats: ['qr_code'] });
         qrScanStatus.textContent = 'Gym QR code ke saamne camera rakho...';
+        let busy = false;
         qrTimer = setInterval(async () => {
-          if (!qrStream || qrVideo.readyState < 2) return;
-          if (qrDetector) {
-            try {
+          if (busy || !qrStream || qrVideo.readyState < 2) return;
+          busy = true;
+          try {
+            let rawVal = '';
+            if (qrDetector) {
               const codes = await qrDetector.detect(qrVideo);
-              if (codes?.length) {
-                const rawVal = (codes[0].rawValue || '').trim();
-                mQrInput.value = rawVal;
-                stopQrScanner();
-                await markMemberAtt(rawVal);
-              }
-            } catch (_) {}
-          }
-        }, 550);
+              if (codes?.length) rawVal = (codes[0].rawValue || '').trim();
+            }
+            if (!rawVal && window.jsQR) {
+              const w = qrVideo.videoWidth || 640, h = qrVideo.videoHeight || 480;
+              qrCanvas.width = w; qrCanvas.height = h;
+              const ctx = qrCanvas.getContext('2d', { willReadFrequently: true });
+              ctx.drawImage(qrVideo, 0, 0, w, h);
+              const img = ctx.getImageData(0, 0, w, h);
+              const code = window.jsQR(img.data, w, h, { inversionAttempts: 'attemptBoth' });
+              if (code?.data) rawVal = String(code.data).trim();
+            }
+            if (rawVal) {
+              mQrInput.value = rawVal;
+              stopQrScanner();
+              await markMemberAtt(rawVal);
+            }
+          } catch (_) {}
+          finally { busy = false; }
+        }, 450);
       } catch (e) {
         toast('Camera permission allow karo ya token enter karo.');
       }
