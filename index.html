@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLUB 97 FITNESS — Unified Gym System (v12)</title>
+  <title>CLUB 97 FITNESS — Unified Gym System (v13 Final)</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#06B6D4" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <script src="./config.js"></script>
   <style>
     :root {
@@ -160,7 +161,7 @@
     <header class="topbar">
       <div class="brand-inline">
         <div class="brand-mark">97</div>
-        <div><strong style="color:var(--accent-2);font-size:0.95rem;">CLUB 97 FITNESS</strong><br/><small id="consoleRoleLabel" style="color:var(--muted);font-size:0.72rem;">Owner Console v12</small></div>
+        <div><strong style="color:var(--accent-2);font-size:0.95rem;">CLUB 97 FITNESS</strong><br/><small id="consoleRoleLabel" style="color:var(--muted);font-size:0.72rem;">Owner Console v13</small></div>
       </div>
       <div class="search-box"><input id="globalSearch" placeholder="Search members, mobile, UTR..." oninput="renderOwnerViews()" /></div>
       <div class="top-actions">
@@ -758,7 +759,7 @@
       return perms.includes(perm);
     }
     function applyStaffPermissions() {
-      consoleRoleLabel.textContent = currentStaff ? `${currentStaff.role.toUpperCase()} Console v12` : 'Owner Console v12';
+      consoleRoleLabel.textContent = currentStaff ? `${currentStaff.role.toUpperCase()} Console v13` : 'Owner Console v13';
       document.querySelectorAll('#ownerApp [data-perm]').forEach(el => {
         el.classList.toggle('hidden', !hasPerm(el.getAttribute('data-perm')));
       });
@@ -805,6 +806,7 @@
       if (!mem || !mem.password_hash || mem.password_hash !== hash) return toast('Invalid member credentials.');
       currentMember = mem; currentStaff = null; localStorage.setItem('C97_SESSION', JSON.stringify({ role:'member', id:mem.id }));
       openMemberApp();
+      if (pendingQrCheckinToken) await markMemberAtt(pendingQrCheckinToken);
     }
 
     function openOwnerApp() { authScreen.classList.add('hidden'); memberApp.classList.add('hidden'); ownerApp.classList.remove('hidden'); loadOwnerData(); }
@@ -832,42 +834,21 @@
       ['regPlan','qPlan','mPlanSel'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
     }
 
-    /* Offline deterministic QR matrix encoding permanent check-in URL */
-    function buildPermanentQrDataUrl(text) {
-      const size = 29, cell = 9, pad = 18;
-      const grid = Array.from({ length: size }, () => Array(size).fill(0));
-      const drawFinder = (r0, c0) => {
-        for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
-          const edge = r === 0 || r === 6 || c === 0 || c === 6;
-          const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-          grid[r0 + r][c0 + c] = (edge || inner) ? 1 : 0;
-        }
-      };
-      drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
-      let seed = 2166136261;
-      for (let i = 0; i < text.length; i++) { seed ^= text.charCodeAt(i); seed = Math.imul(seed, 16777619); }
-      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-        if ((r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8)) continue;
-        seed ^= (r * 131 + c * 977 + 17); seed = Math.imul(seed, 16777619);
-        grid[r][c] = (seed >>> 31) & 1;
-      }
-      const cv = document.createElement('canvas');
-      cv.width = cv.height = size * cell + pad * 2;
-      const ctx = cv.getContext('2d');
-      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = '#07101C';
-      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-        if (grid[r][c]) ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
-      }
-      return cv.toDataURL('image/png');
-    }
-
-    function renderOwnerQr() {
+    /* Real scannable QR code using qrcode lib with api.qrserver.com fallback */
+    async function renderOwnerQr() {
       const url = getPermanentCheckinUrl();
-      const dataUrl = buildPermanentQrDataUrl(url);
-      ownerQrImg.src = dataUrl;
-      ownerQrDownload.href = dataUrl;
       ownerQrUrlText.textContent = `Check-in Link: ${url}`;
+      const fallbackUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(url)}`;
+      if (window.QRCode && typeof window.QRCode.toDataURL === 'function') {
+        try {
+          const dataUrl = await window.QRCode.toDataURL(url, { width: 280, margin: 2, errorCorrectionLevel: 'M' });
+          ownerQrImg.src = dataUrl;
+          ownerQrDownload.href = dataUrl;
+          return;
+        } catch (_) {}
+      }
+      ownerQrImg.src = fallbackUrl;
+      ownerQrDownload.href = fallbackUrl;
     }
     function copyGymQrLink() { navigator.clipboard?.writeText(getPermanentCheckinUrl()); toast('Permanent Check-in QR link copied!'); }
 
@@ -910,6 +891,7 @@
     }
     function renderOffers() {
       const offers = ownerCache.offers || [];
+      const isMemberView = !memberApp.classList.contains('hidden');
       const cardsHtml = offers.map(o => `
         <div class="card" style="margin-bottom:0;">
           <div class="card-head"><h3 style="margin:0;">${o.title}</h3><span class="offer-badge">${o.discount}</span></div>
@@ -918,7 +900,7 @@
             <span class="pill">Code: ${o.code || 'CLUB97'}</span>
             <small style="color:var(--muted);">${o.valid_until ? 'Valid till ' + o.valid_until : 'Limited Time'}</small>
           </div>
-          ${!memberApp.classList.contains('hidden') ? '' : `<div style="margin-top:10px;"><button class="btn danger sm" onclick="deleteOffer('${o.id}')">Delete</button></div>`}
+          ${isMemberView ? '' : `<div style="margin-top:10px;"><button class="btn danger sm" onclick="deleteOffer('${o.id}')">Delete</button></div>`}
         </div>
       `).join('') || '<div class="card"><small style="color:var(--muted);">Abhi koi active offer nahi hai.</small></div>';
       if (oOffersGrid) oOffersGrid.innerHTML = cardsHtml;
@@ -948,7 +930,7 @@
       syncPlanDropdowns();
       applyStaffPermissions();
       renderOwnerViews();
-      renderOwnerQr();
+      await renderOwnerQr();
       renderOffers();
     }
 
@@ -1175,7 +1157,7 @@
     async function addExpense() { await db.from('expenses').insert({ category:eCat.value.trim(), description:eDesc.value.trim(), amount:+eAmt.value }); eCat.value=eDesc.value=eAmt.value=''; toast('Saved'); loadOwnerData(); }
     async function saveMemberCoaching() { await db.from('members').update({ trainer:ptTrainer.value.trim(), workout_plan:ptWorkout.value.trim(), diet_plan:ptDiet.value.trim() }).eq('id',ptMemberSel.value); ptTrainer.value=ptWorkout.value=ptDiet.value=''; toast('Assigned'); loadOwnerData(); }
     async function updateSettings() { const s=await getSettings(); await db.from('app_settings').upsert({ id:1, gym_name:setGymName.value.trim()||'CLUB 97 FITNESS', reference_key:setRefKey.value.trim()||'BHADSON123', owner_mobile:s.owner_mobile||cfg.OWNER_MOBILE||'8847417575', owner_password_hash:s.owner_password_hash||null, gym_qr_token:PERMANENT_QR_TOKEN, updated_at:new Date().toISOString() }); toast('Saved'); loadOwnerData(); }
-    function exportJsonBackup() { const b=new Blob([JSON.stringify(ownerCache,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='club97-v12-backup.json'; a.click(); }
+    function exportJsonBackup() { const b=new Blob([JSON.stringify(ownerCache,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='club97-v13-backup.json'; a.click(); }
 
     /* QR Scan + File Scan + Direct Attendance */
     async function scanQrFromFile(file) {
@@ -1206,7 +1188,7 @@
     }
     async function startQrScanner() {
       stopQrScanner();
-      if (!navigator.mediaDevices?.getUserMedia) return toast('Camera QR scan supported nahi hai.');
+      if (!navigator.mediaDevices?.getUserMedia) return toast('Camera QR scan supported nahi hai; Upload QR Photo ya token use karo.');
       qrScanBox.classList.remove('hidden'); qrScanStatus.textContent = 'Camera start ho raha hai...';
       try {
         qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
@@ -1232,7 +1214,7 @@
             if (rawVal) { mQrInput.value = rawVal; stopQrScanner(); await markMemberAtt(rawVal); }
           } catch (_) {} finally { busy = false; }
         }, 450);
-      } catch (_) { toast('Camera permission allow karo.'); }
+      } catch (_) { toast('Camera permission allow karo ya Upload QR Photo use karo.'); }
     }
     function stopQrScanner() { if (qrTimer){clearInterval(qrTimer);qrTimer=null;} if (qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null;} qrScanBox.classList.add('hidden'); }
 
@@ -1317,7 +1299,7 @@
       if (!token || token !== PERMANENT_QR_TOKEN) return toast(`Valid Gym QR scan karo (${PERMANENT_QR_TOKEN})`);
       const today = new Date().toISOString().slice(0,10);
       const { data: existing } = await db.from('attendance').select('id').eq('member_id', currentMember.id).eq('att_date', today).maybeSingle();
-      if (existing) { mQrInput.value = ''; return toast('Aaj ki attendance already lag chuki hai!'); }
+      if (existing) { mQrInput.value = ''; pendingQrCheckinToken = null; return toast('Aaj ki attendance already lag chuki hai!'); }
       await db.from('attendance').insert({member_id:currentMember.id,member_name:currentMember.full_name,shift:currentMember.shift,method:'Direct QR',status:'Present'});
       mQrInput.value = ''; pendingQrCheckinToken = null;
       toast('Direct QR Attendance lag gayi!');
