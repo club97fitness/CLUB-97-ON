@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLUB 97 FITNESS — Unified Gym System (v9)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#06B6D4" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --bg:#07101C; --surface:#0C1829; --surface-2:#122238;
+      --border:rgba(125,211,252,0.14); --text:#F1F5F9; --muted:#8FA3B8;
+      --accent:#06B6D4; --accent-2:#38BDF8; --accent-soft:rgba(6,182,212,0.14);
+      --ok:#10B981; --warn:#F59E0B; --bad:#EF4444;
+    }
+    html[data-theme="light"] {
+      --bg:#EEF3F9; --surface:#FFFFFF; --surface-2:#F4F7FB;
+      --border:rgba(15,23,42,0.12); --text:#0F172A; --muted:#475569;
+      --accent:#0284C7; --accent-2:#0EA5E9; --accent-soft:rgba(2,132,199,0.12);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    .hidden { display:none !important; }
+
+    /* Welcome / Auth Gate */
+    .center-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:radial-gradient(circle at top, rgba(6,182,212,0.16), transparent 55%), var(--bg); }
+    .auth-card { width:100%; max-width:440px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:28px; box-shadow:0 22px 50px rgba(0,0,0,0.45); }
+    .brand-head { text-align:center; margin-bottom:20px; }
+    .brand-head h1 { margin:0; color:var(--accent-2); font-size:1.4rem; }
+    .brand-head p { margin:6px 0 0; color:var(--muted); font-size:0.86rem; }
+    .role-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+    .role-btn { border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:12px 10px; border-radius:12px; cursor:pointer; font-weight:650; font-size:0.9rem; }
+    .role-btn.active { border-color:var(--accent); background:var(--accent-soft); color:var(--accent-2); }
+    .field { margin-bottom:12px; }
+    .field label { display:block; font-size:0.8rem; color:var(--muted); margin-bottom:5px; }
+    input, select, textarea { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:0.9rem; font-family:inherit; }
+    .btn { border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:9px 14px; border-radius:10px; cursor:pointer; font-size:0.85rem; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
+    .btn:hover { border-color:var(--accent); }
+    .btn.primary { background:linear-gradient(135deg,#06B6D4,#0284C7); color:#04121A; border-color:transparent; font-weight:700; }
+    .btn.sm { padding:6px 10px; font-size:0.78rem; }
+    .btn.ok { border-color:rgba(16,185,129,0.45); color:var(--ok); background:rgba(16,185,129,0.08); }
+    .btn.warn { border-color:rgba(245,158,11,0.45); color:var(--warn); background:rgba(245,158,11,0.08); }
+    .btn.danger { border-color:rgba(239,68,68,0.45); color:var(--bad); background:rgba(239,68,68,0.08); }
+    .link-btn { background:none; border:0; color:var(--accent-2); cursor:pointer; font-size:0.84rem; padding:0; margin-top:10px; text-decoration:underline; }
+
+    /* Shell */
+    .app-shell { display:flex; min-height:100vh; }
+    .sidebar { width:242px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--border); padding:16px 12px; display:flex; flex-direction:column; gap:3px; }
+    .sidebar-brand { display:flex; align-items:center; gap:10px; padding:6px 10px 14px; border-bottom:1px solid var(--border); margin-bottom:8px; }
+    .brand-mark { width:34px; height:34px; border-radius:9px; background:var(--accent-soft); border:1px solid rgba(6,182,212,0.35); display:flex; align-items:center; justify-content:center; color:var(--accent-2); font-weight:800; }
+    .nav-btn { border:0; background:transparent; color:var(--muted); text-align:left; padding:9px 12px; border-radius:9px; cursor:pointer; font-size:0.86rem; }
+    .nav-btn:hover { background:var(--surface-2); color:var(--text); }
+    .nav-btn.active { background:var(--accent-soft); color:var(--accent-2); font-weight:650; border-left:3px solid var(--accent); }
+    .main-col { flex:1; min-width:0; display:flex; flex-direction:column; }
+    .topbar { height:62px; background:var(--surface); border-bottom:1px solid var(--border); padding:0 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; z-index:20; }
+    .search-box { flex:1; max-width:360px; }
+    .top-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .admin-chip { padding:5px 10px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); font-size:0.8rem; }
+    .main { padding:20px; max-width:1320px; width:100%; margin:0 auto; }
+    .page-title { margin:0 0 14px; font-size:1.25rem; font-weight:700; }
+
+    /* Bento & KPIs */
+    .kpi-top { display:grid; grid-template-columns:repeat(4,minmax(170px,1fr)); gap:12px; margin-bottom:12px; }
+    .kpi-sub { display:grid; grid-template-columns:repeat(3,minmax(180px,1fr)); gap:12px; margin-bottom:16px; }
+    .kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; }
+    .kpi-head { color:var(--muted); font-size:0.78rem; }
+    .kpi-body { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
+    .kpi-val { font-size:1.42rem; font-weight:700; }
+    .kpi-delta { font-size:0.72rem; color:var(--ok); margin-top:3px; }
+    .bento-2 { display:grid; grid-template-columns:1.55fr 1fr; gap:14px; }
+    .bento-stack { display:flex; flex-direction:column; gap:14px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
+    .bento-2 .card, .bento-stack .card { margin-bottom:0; }
+    .card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    .card-head h3 { margin:0; font-size:0.98rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:14px; }
+    .form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px; }
+    table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+    th, td { padding:9px 8px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
+    th { color:var(--muted); font-size:0.78rem; }
+    .pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.74rem; background:var(--accent-soft); color:var(--accent-2); }
+    .avatar { width:36px; height:36px; border-radius:999px; object-fit:cover; border:1px solid var(--border); }
+    .avatar-lg { width:74px; height:74px; border-radius:999px; object-fit:cover; border:2px solid var(--accent); }
+    .utr-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+    .utr-item:last-child { border-bottom:0; }
+    .feed-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.84rem; }
+    .feed-row:last-child { border-bottom:0; }
+    .alert-pill { padding:3px 8px; border-radius:999px; font-size:0.72rem; background:rgba(245,158,11,0.16); color:var(--warn); }
+
+    /* Modal & Toast */
+    .modal-backdrop { position:fixed; inset:0; background:rgba(2,8,18,0.72); display:flex; align-items:center; justify-content:center; padding:18px; z-index:500; }
+    .modal-card { width:100%; max-width:520px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; }
+    .toast { position:fixed; top:18px; left:50%; transform:translate(-50%,-14px); max-width:min(94vw,520px); background:var(--surface); border:1px solid var(--accent); padding:13px 20px; border-radius:12px; opacity:0; transition:0.25s; z-index:9999; text-align:center; font-size:0.9rem; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+
+    @media (max-width:1040px) { .kpi-top{grid-template-columns:repeat(2,1fr);} .kpi-sub,.bento-2{grid-template-columns:1fr;} }
+    @media (max-width:820px) { .app-shell{flex-direction:column;} .sidebar{width:100%;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--border);} .topbar{height:auto;padding:10px 14px;flex-wrap:wrap;} .search-box{max-width:100%;order:3;flex-basis:100%;} }
+  </style>
+</head>
+<body>
+
+  <!-- SINGLE WELCOME / LOGIN GATE -->
+  <div id="authScreen" class="center-wrap">
+    <div class="auth-card">
+      <div class="brand-head">
+        <h1>CLUB 97 FITNESS</h1>
+        <p>Welcome — Choose Member Login or Owner / Admin</p>
+      </div>
+      <div class="role-grid">
+        <button class="role-btn active" id="roleMemberBtn" onclick="setLoginRole('member')">Member Login</button>
+        <button class="role-btn" id="roleOwnerBtn" onclick="setLoginRole('owner')">Owner / Admin</button>
+      </div>
+      <div id="loginBox">
+        <div class="field"><label>Registered Mobile Number</label><input id="loginMobile" type="tel" maxlength="10" placeholder="10-digit mobile number" /></div>
+        <div class="field"><label>Password</label><input id="loginPassword" type="password" placeholder="Enter your password" /></div>
+        <button class="btn primary" style="width:100%;" onclick="handleLogin()">Login</button>
+        <div style="text-align:center;"><button class="link-btn" onclick="toggleAuthMode(true)">First time? Set Password with Reference Key</button></div>
+      </div>
+      <div id="activateBox" class="hidden">
+        <div class="field"><label id="actMobileLabel">Registered Mobile Number</label><input id="actMobile" type="tel" maxlength="10" placeholder="10-digit mobile number" /></div>
+        <div class="field"><label>Gym Reference Key</label><input id="actRefKey" placeholder="BHADSON123" /></div>
+        <div class="field"><label>Set New Password</label><input id="actPassword" type="password" placeholder="Min 4 characters" /></div>
+        <button class="btn primary" style="width:100%;" onclick="handleActivate()">Verify & Set Password</button>
+        <div style="text-align:center;"><button class="link-btn" onclick="toggleAuthMode(false)">Back to Login</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWNER / ADMIN GYM MANAGEMENT SYSTEM -->
+  <div id="ownerApp" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">97</div>
+        <div><strong style="color:var(--accent-2);font-size:0.95rem;">CLUB 97 FITNESS</strong><br/><small style="color:var(--muted);font-size:0.74rem;">Owner Console v9</small></div>
+      </div>
+      <button class="nav-btn active" onclick="showOwnerTab('oDash',this)">Dashboard</button>
+      <button class="nav-btn" onclick="showOwnerTab('oMembers',this)">Members</button>
+      <button class="nav-btn" onclick="showOwnerTab('oLeads',this)">Leads / Enquiries</button>
+      <button class="nav-btn" onclick="showOwnerTab('oAtt',this)">Attendance</button>
+      <button class="nav-btn" onclick="showOwnerTab('oPlans',this)">Membership Plans</button>
+      <button class="nav-btn" onclick="showOwnerTab('oPayments',this)">Accounts & Payments</button>
+      <button class="nav-btn" onclick="showOwnerTab('oExpenses',this)">Expenses</button>
+      <button class="nav-btn" onclick="showOwnerTab('oStaff',this)">Staff & Invites</button>
+      <button class="nav-btn" onclick="showOwnerTab('oPT',this)">Personal Training</button>
+      <button class="nav-btn" onclick="showOwnerTab('oReports',this)">Reports</button>
+      <button class="nav-btn" onclick="showOwnerTab('oSettings',this)">Settings & Ref Key</button>
+      <button class="nav-btn" onclick="showOwnerTab('oBackup',this)">Backup</button>
+      <button class="nav-btn" onclick="logout()" style="margin-top:auto;color:var(--bad);">Logout</button>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="search-box"><input id="globalSearch" placeholder="Search members, mobile, UTR..." oninput="renderOwnerViews()" /></div>
+        <div class="top-actions">
+          <button class="btn sm" onclick="loadOwnerData()">Refresh</button>
+          <button class="btn sm" onclick="toggleTheme()">Theme</button>
+          <button class="btn primary sm" onclick="openQuickAddMember()">+ Add Member</button>
+          <div class="admin-chip" id="ownerChipMobile">Admin</div>
+        </div>
+      </header>
+
+      <main class="main">
+        <div id="oDash" class="o-tab">
+          <h2 class="page-title">Dashboard overview</h2>
+          <div class="kpi-top" id="oKpiTop"></div>
+          <div class="kpi-sub" id="oKpiSub"></div>
+          <div class="bento-2">
+            <div class="bento-stack">
+              <div class="card"><div class="card-head"><h3>Monthly Revenue & Growth</h3><span class="pill">Supabase Live</span></div><canvas id="revenueChart" height="190" style="width:100%;"></canvas></div>
+              <div class="card"><div class="card-head"><h3>Morning vs Evening Peak Hours</h3><span style="font-size:0.76rem;color:var(--muted);">Weekly Shifts</span></div><canvas id="peakChart" height="175" style="width:100%;"></canvas></div>
+            </div>
+            <div class="bento-stack">
+              <div class="card"><div class="card-head"><h3>Pending UTR Verifications</h3></div><div id="oUtrList"></div></div>
+              <div class="card"><div class="card-head"><h3>Recent Check-ins</h3></div><div id="oRecentCheckins"></div></div>
+              <div class="card"><div class="card-head"><h3>Membership Alerts</h3><span class="alert-pill" id="expiringCount">0 Alerts</span></div><div id="oExpiringList"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="oMembers" class="o-tab hidden">
+          <h2 class="page-title">Members & Registration</h2>
+          <div class="card">
+            <div class="form-row">
+              <input id="regName" placeholder="Full Name" />
+              <input id="regPhone" maxlength="10" placeholder="10-digit Mobile" />
+              <select id="regShift"><option>Morning</option><option>Evening</option></select>
+              <select id="regPlan"></select>
+              <input id="regPhotoFile" type="file" accept="image/*" capture="environment" />
+              <button class="btn primary" onclick="registerMember()">Register</button>
+            </div>
+          </div>
+          <div class="card"><table><thead><tr><th>Photo</th><th>ID</th><th>Name</th><th>Mobile</th><th>Shift</th><th>Plan</th><th>Workout/Diet</th><th>Status</th></tr></thead><tbody id="oMembersTable"></tbody></table></div>
+        </div>
+
+        <div id="oLeads" class="o-tab hidden">
+          <h2 class="page-title">Leads / Enquiries</h2>
+          <div class="card"><div class="form-row"><input id="lName" placeholder="Name" /><input id="lPhone" placeholder="Phone" /><select id="lSource"><option>Walk-in</option><option>Instagram</option><option>WhatsApp</option><option>Referral</option></select><input id="lRef" placeholder="Referred By" /><button class="btn primary" onclick="addLead()">Add Lead</button></div></div>
+          <div class="card"><table><thead><tr><th>Name</th><th>Phone</th><th>Source</th><th>Ref</th><th>Status</th></tr></thead><tbody id="oLeadsTable"></tbody></table></div>
+        </div>
+
+        <div id="oAtt" class="o-tab hidden">
+          <h2 class="page-title">Attendance Logs</h2>
+          <div class="card"><table><thead><tr><th>Date</th><th>Member</th><th>Shift</th><th>Method</th><th>Status</th></tr></thead><tbody id="oAttTable"></tbody></table></div>
+        </div>
+
+        <div id="oPlans" class="o-tab hidden">
+          <h2 class="page-title">Membership Plans (Cloud Synced CRUD)</h2>
+          <div class="card">
+            <div class="form-row">
+              <input id="pName" placeholder="Plan Name (e.g. Monthly, Couple)" />
+              <input id="pPrice" type="number" placeholder="Price (₹)" />
+              <input id="pDuration" type="number" placeholder="Days (e.g. 30)" />
+              <input id="pDesc" placeholder="Description" />
+              <button class="btn primary" onclick="savePlan()">Save Plan</button>
+              <button class="btn hidden" id="planCancelBtn" onclick="resetPlanForm()">Cancel</button>
+            </div>
+          </div>
+          <div class="grid" id="oPlansGrid"></div>
+        </div>
+
+        <div id="oPayments" class="o-tab hidden">
+          <h2 class="page-title">Accounts & Payments (Approve / Reject / Void)</h2>
+          <div class="card"><table><thead><tr><th>Date</th><th>Member</th><th>Plan</th><th>Amount</th><th>UTR</th><th>Proof</th><th>Status</th><th>Action</th></tr></thead><tbody id="oPaymentsTable"></tbody></table></div>
+        </div>
+
+        <div id="oExpenses" class="o-tab hidden">
+          <h2 class="page-title">Expenses</h2>
+          <div class="card"><div class="form-row"><input id="eCat" placeholder="Category" /><input id="eDesc" placeholder="Notes" /><input id="eAmt" type="number" placeholder="Amount (₹)" /><button class="btn primary" onclick="addExpense()">Save Expense</button></div></div>
+          <div class="card"><table><thead><tr><th>Date</th><th>Category</th><th>Notes</th><th>Amount</th></tr></thead><tbody id="oExpensesTable"></tbody></table></div>
+        </div>
+
+        <div id="oStaff" class="o-tab hidden">
+          <h2 class="page-title">Staff & Invites</h2>
+          <div class="card"><div class="form-row"><input id="sMobile" maxlength="10" placeholder="10-digit Staff Mobile" /><select id="sRole"><option value="staff">Staff</option><option value="partner">Partner</option></select><button class="btn primary" onclick="addStaffInvite()">Save Invite</button></div></div>
+          <div class="card"><table><thead><tr><th>Mobile</th><th>Role</th><th>Status</th></tr></thead><tbody id="oStaffTable"></tbody></table></div>
+        </div>
+
+        <div id="oPT" class="o-tab hidden">
+          <h2 class="page-title">Personal Training & Member Plans</h2>
+          <div class="card">
+            <div class="form-row">
+              <select id="ptMemberSel"></select>
+              <input id="ptTrainer" placeholder="Trainer Name" />
+              <input id="ptWorkout" placeholder="Workout Plan summary" />
+              <input id="ptDiet" placeholder="Diet Plan summary" />
+              <button class="btn primary" onclick="saveMemberCoaching()">Assign Plans</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="oReports" class="o-tab hidden"><h2 class="page-title">Reports</h2><div class="card" id="oReportSummary"></div></div>
+
+        <div id="oSettings" class="o-tab hidden">
+          <h2 class="page-title">Settings & Reference Key</h2>
+          <div class="card"><div class="form-row"><input id="setGymName" placeholder="Gym Name" /><input id="setRefKey" placeholder="Reference Key" /><button class="btn primary" onclick="updateSettings()">Save Settings</button></div></div>
+        </div>
+
+        <div id="oBackup" class="o-tab hidden">
+          <h2 class="page-title">Backup</h2>
+          <div class="card"><button class="btn primary" onclick="exportJsonBackup()">Download JSON Snapshot</button></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MEMBER PORTAL -->
+  <div id="memberApp" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">97</div>
+        <div><strong style="color:var(--accent-2);font-size:0.95rem;">CLUB 97 FITNESS</strong><br/><small id="memSidebarName" style="color:var(--muted);">Member</small></div>
+      </div>
+      <button class="nav-btn active" onclick="showMemTab('mDash',this)">Dashboard</button>
+      <button class="nav-btn" onclick="showMemTab('mRenew',this)">Renew & UTR</button>
+      <button class="nav-btn" onclick="showMemTab('mAtt',this)">Attendance</button>
+      <button class="nav-btn" onclick="showMemTab('mFit',this)">Fitness Logs</button>
+      <button class="nav-btn" onclick="showMemTab('mCal',this)">Calories & Macros</button>
+      <button class="nav-btn" onclick="logout()" style="margin-top:auto;color:var(--bad);">Logout</button>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <h2 style="margin:0;font-size:1.1rem;">Member Portal</h2>
+        <div class="top-actions"><button class="btn sm" onclick="loadMemberData()">Refresh</button><button class="btn sm" onclick="toggleTheme()">Theme</button></div>
+      </header>
+      <main class="main">
+        <div id="mDash" class="m-tab">
+          <div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <img id="mAvatarLg" class="avatar-lg" alt="Photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='74'%3E%3Crect width='74' height='74' fill='%23122238'/%3E%3C/svg%3E" />
+            <div style="flex:1;min-width:220px;">
+              <strong id="mProfileTitle" style="font-size:1.05rem;">Member</strong>
+              <div id="mCoachingInfo" style="color:var(--muted);font-size:0.84rem;margin-top:4px;"></div>
+              <div class="form-row" style="margin-top:8px;max-width:420px;">
+                <input id="mPhotoFile" type="file" accept="image/*" capture="environment" />
+                <button class="btn sm primary" onclick="uploadMemberPhoto()">Upload Photo</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid" id="mKpis"></div>
+          <div class="card"><h3>My Payments</h3><table><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>UTR</th><th>Status</th></tr></thead><tbody id="mPayTable"></tbody></table></div>
+        </div>
+
+        <div id="mRenew" class="m-tab hidden">
+          <div class="card"><h3>Submit Renewal UTR</h3><div class="form-row"><select id="mPlanSel"></select><input id="mUtrInput" placeholder="UTR / Ref" /><input id="mReceiptFile" type="file" accept="image/*" capture="environment" /><button class="btn primary" onclick="submitMemberUtr()">Submit</button></div></div>
+        </div>
+
+        <div id="mAtt" class="m-tab hidden">
+          <div class="card"><h3>Mark Attendance</h3><div class="form-row"><input id="mQrInput" value="BHADSON123-QR" /><button class="btn primary" onclick="markMemberAtt()">Mark Present</button></div></div>
+          <div class="card"><table><thead><tr><th>Date</th><th>Method</th><th>Status</th></tr></thead><tbody id="mAttTable"></tbody></table></div>
+        </div>
+
+        <div id="mFit" class="m-tab hidden">
+          <div class="card"><h3>Fitness Logs</h3><div class="form-row"><input id="fWeight" type="number" step="0.1" placeholder="Weight (kg)" /><input id="fWaist" type="number" step="0.1" placeholder="Waist (in)" /><input id="fChest" type="number" step="0.1" placeholder="Chest (in)" /><button class="btn primary" onclick="saveMemberFitness()">Save</button></div></div>
+          <div class="card"><table><thead><tr><th>Date</th><th>Weight</th><th>Waist</th><th>Chest</th></tr></thead><tbody id="mFitTable"></tbody></table></div>
+        </div>
+
+        <div id="mCal" class="m-tab hidden">
+          <div class="card">
+            <h3>Calories & Macros</h3>
+            <div class="form-row">
+              <select id="cMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></select>
+              <input id="cName" placeholder="Food Name" />
+              <input id="cCal" type="number" placeholder="kcal" />
+              <input id="cPro" type="number" step="0.5" placeholder="Protein g" />
+              <input id="cCarb" type="number" step="0.5" placeholder="Carbs g" />
+              <input id="cFat" type="number" step="0.5" placeholder="Fat g" />
+              <button class="btn primary" onclick="addCalCustom()">Add</button>
+            </div>
+            <div id="cSummary" style="color:var(--accent-2);font-weight:600;margin-top:8px;"></div>
+          </div>
+          <div class="card"><table><thead><tr><th>Date</th><th>Meal</th><th>Food</th><th>kcal</th><th>P/C/F</th><th>Action</th></tr></thead><tbody id="mCalTable"></tbody></table></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- QUICK ADD MODAL -->
+  <div id="quickAddModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeQuickAddMember()">
+    <div class="modal-card">
+      <div class="card-head"><h3>Quick Add Member</h3><button class="btn sm" onclick="closeQuickAddMember()">Close</button></div>
+      <div class="field"><label>Full Name</label><input id="qName" /></div>
+      <div class="field"><label>Mobile</label><input id="qPhone" maxlength="10" /></div>
+      <div class="form-row"><select id="qShift"><option>Morning</option><option>Evening</option></select><select id="qPlan"></select></div>
+      <div class="field"><label>Photo</label><input id="qPhoto" type="file" accept="image/*" capture="environment" /></div>
+      <button class="btn primary" style="width:100%;" onclick="submitQuickAddMember()">Save</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const cfg = window.CLUB97_CONFIG || {};
+    const db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    const BUCKET = cfg.STORAGE_BUCKET || 'member-photos';
+    let loginRole = 'member', currentMember = null, editingPlanId = null, toastTimer = null;
+    let ownerCache = { members:[], plans:[], leads:[], payments:[], expenses:[], attendance:[], staff:[] };
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 6500);
+    }
+    function toggleTheme() {
+      document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      renderCharts();
+    }
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+    function setLoginRole(role) {
+      loginRole = role;
+      document.getElementById('roleMemberBtn').classList.toggle('active', role === 'member');
+      document.getElementById('roleOwnerBtn').classList.toggle('active', role === 'owner');
+      document.getElementById('actMobileLabel').textContent = role === 'owner' ? 'Owner Mobile Number' : 'Registered Member Mobile Number';
+      if (role === 'owner' && !actRefKey.value) actRefKey.value = cfg.DEFAULT_REF_KEY || 'BHADSON123';
+    }
+    function toggleAuthMode(isAct) {
+      loginBox.classList.toggle('hidden', isAct);
+      activateBox.classList.toggle('hidden', !isAct);
+    }
+    function showOwnerTab(id, btn) {
+      document.querySelectorAll('.o-tab').forEach(x => x.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      if (btn) { document.querySelectorAll('#ownerApp .nav-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+      if (id === 'oDash') renderCharts();
+    }
+    function showMemTab(id, btn) {
+      document.querySelectorAll('.m-tab').forEach(x => x.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      btn.parentElement.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+    }
+    function openQuickAddMember() { quickAddModal.classList.remove('hidden'); }
+    function closeQuickAddMember() { quickAddModal.classList.add('hidden'); }
+    function logout() { localStorage.removeItem('C97_SESSION'); location.reload(); }
+
+    async function getSettings() {
+      const { data } = await db.from('app_settings').select('*').eq('id', 1).maybeSingle();
+      return data || { gym_name:'CLUB 97 FITNESS', reference_key:cfg.DEFAULT_REF_KEY||'BHADSON123', owner_mobile:cfg.OWNER_MOBILE||'9814099999', owner_password_hash:null };
+    }
+
+    async function handleActivate() {
+      const phone = actMobile.value.trim(), refKey = actRefKey.value.trim(), pwd = actPassword.value.trim();
+      if (phone.length < 10 || !refKey || pwd.length < 4) return toast('Valid mobile, reference key & password (4+ chars) daalo');
+      const s = await getSettings();
+      if (refKey.toUpperCase() !== (s.reference_key || '').toUpperCase()) return toast('Invalid Reference Key!');
+      const hash = await sha256(pwd);
+      if (loginRole === 'owner') {
+        const { error } = await db.from('app_settings').upsert({ id:1, gym_name:s.gym_name||'CLUB 97 FITNESS', owner_mobile:phone, owner_password_hash:hash, reference_key:s.reference_key||'BHADSON123', updated_at:new Date().toISOString() });
+        if (error) return toast(error.message);
+        loginMobile.value = phone; toggleAuthMode(false); return toast('Owner password set! Ab login karo.');
+      }
+      const { data: mem } = await db.from('members').select('*').eq('phone', phone).maybeSingle();
+      if (!mem) return toast('Mobile registered nahi hai! Admin se contact karo.');
+      await db.from('members').update({ password_hash:hash, ref_key:refKey, is_activated:true }).eq('id', mem.id);
+      loginMobile.value = phone; toggleAuthMode(false); toast('Member password set! Ab login karo.');
+    }
+
+    async function handleLogin() {
+      const phone = loginMobile.value.trim(), pwd = loginPassword.value.trim();
+      if (!phone || !pwd) return toast('Mobile & password daalo');
+      const hash = await sha256(pwd);
+      if (loginRole === 'owner') {
+        const s = await getSettings();
+        if (!s.owner_password_hash) return toast('First time Owner? Reference Key se password set karo.');
+        if (phone !== s.owner_mobile || s.owner_password_hash !== hash) return toast('Invalid owner credentials.');
+        localStorage.setItem('C97_SESSION', JSON.stringify({ role:'owner', phone }));
+        return openOwnerApp();
+      }
+      const { data: mem } = await db.from('members').select('*').eq('phone', phone).maybeSingle();
+      if (!mem || !mem.password_hash || mem.password_hash !== hash) return toast('Invalid member credentials.');
+      currentMember = mem;
+      localStorage.setItem('C97_SESSION', JSON.stringify({ role:'member', id:mem.id }));
+      openMemberApp();
+    }
+
+    function openOwnerApp() { authScreen.classList.add('hidden'); memberApp.classList.add('hidden'); ownerApp.classList.remove('hidden'); loadOwnerData(); }
+    function openMemberApp() {
+      authScreen.classList.add('hidden'); ownerApp.classList.add('hidden'); memberApp.classList.remove('hidden');
+      memSidebarName.textContent = currentMember.full_name;
+      mProfileTitle.textContent = `${currentMember.full_name} (${currentMember.id})`;
+      mCoachingInfo.textContent = `Trainer: ${currentMember.trainer || '—'} • Workout: ${currentMember.workout_plan || '—'} • Diet: ${currentMember.diet_plan || '—'}`;
+      if (currentMember.photo_url) mAvatarLg.src = currentMember.photo_url;
+      loadMemberData();
+    }
+
+    async function uploadToBucket(file, folder) {
+      if (!file) return null;
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+      const { error } = await db.storage.from(BUCKET).upload(path, file, { upsert:true, contentType:file.type||'image/jpeg' });
+      if (error) { toast('Upload error: ' + error.message); return null; }
+      return db.storage.from(BUCKET).getPublicUrl(path)?.data?.publicUrl || null;
+    }
+
+    function syncPlanDropdowns() {
+      const plans = ownerCache.plans.length ? ownerCache.plans : [{ name:'1 Month', price:1199 },{ name:'3 Months', price:2699 },{ name:'6 Months', price:5199 }];
+      const opts = plans.map(p => `<option value="${p.name}|${p.price}">${p.name} - ₹${Number(p.price).toLocaleString('en-IN')}</option>`).join('');
+      ['regPlan','qPlan','mPlanSel'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = opts; });
+    }
+
+    async function loadOwnerData() {
+      const [m, pl, l, p, e, a, st, s] = await Promise.all([
+        db.from('members').select('*').order('created_at',{ascending:false}),
+        db.from('membership_plans').select('*').order('price',{ascending:true}),
+        db.from('leads').select('*').order('created_at',{ascending:false}),
+        db.from('payments').select('*').order('created_at',{ascending:false}),
+        db.from('expenses').select('*').order('created_at',{ascending:false}),
+        db.from('attendance').select('*').order('created_at',{ascending:false}).limit(100),
+        db.from('staff_invites').select('*').order('created_at',{ascending:false}),
+        getSettings()
+      ]);
+      ownerCache = { members:m.data||[], plans:pl.data||[], leads:l.data||[], payments:p.data||[], expenses:e.data||[], attendance:a.data||[], staff:st.data||[] };
+      ownerChipMobile.textContent = `Admin • ${s.owner_mobile}`;
+      setGymName.value = s.gym_name || 'CLUB 97 FITNESS';
+      setRefKey.value = s.reference_key || 'BHADSON123';
+      syncPlanDropdowns();
+      renderOwnerViews();
+    }
+
+    function renderOwnerViews() {
+      const q = (globalSearch.value || '').trim().toLowerCase();
+      const members = ownerCache.members.filter(x => !q || `${x.full_name} ${x.phone} ${x.id}`.toLowerCase().includes(q));
+      const payments = ownerCache.payments.filter(x => !q || `${x.member_name} ${x.utr_ref}`.toLowerCase().includes(q));
+      const activeCount = ownerCache.members.filter(x => x.status === 'Active').length;
+      const expiredCount = Math.max(0, ownerCache.members.length - activeCount);
+      const todayStr = new Date().toISOString().slice(0,10);
+      const todayAtt = ownerCache.attendance.filter(x => x.att_date === todayStr).length;
+      const approvedTotal = ownerCache.payments.filter(x => x.status === 'approved').reduce((a,b)=>a+Number(b.amount||0),0);
+      const pendingTotal = ownerCache.payments.filter(x => x.status === 'pending_verification').reduce((a,b)=>a+Number(b.amount||0),0);
+      const expTotal = ownerCache.expenses.reduce((a,b)=>a+Number(b.amount||0),0);
+
+      oKpiTop.innerHTML = [
+        ['Total Members', ownerCache.members.length, 'Cloud synced'],
+        ['Active Members', activeCount, 'Active status'],
+        ['Expired / Inactive', expiredCount, 'Needs renewal'],
+        ["Today's Attendance", todayAtt, `${ownerCache.attendance.length} total`]
+      ].map(([t,v,d])=>`<div class="kpi-card"><div class="kpi-head">${t}</div><div class="kpi-body"><div><div class="kpi-val">${v}</div><div class="kpi-delta">${d}</div></div></div></div>`).join('');
+
+      oKpiSub.innerHTML = [
+        ['Approved Collection', '₹'+approvedTotal.toLocaleString('en-IN')],
+        ['Pending UTR', '₹'+pendingTotal.toLocaleString('en-IN')],
+        ['New Leads', ownerCache.leads.length]
+      ].map(([t,v])=>`<div class="kpi-card"><div class="kpi-head">${t}</div><div class="kpi-val">${v}</div></div>`).join('');
+
+      const pendingUtrs = payments.filter(x => x.status === 'pending_verification');
+      oUtrList.innerHTML = pendingUtrs.slice(0,5).map(u => `
+        <div class="utr-item">
+          <div><strong>${u.member_name}</strong><br/><small>${u.plan_name} • ₹${u.amount} • ${u.utr_ref}</small></div>
+          <div style="display:flex;gap:6px;">
+            ${u.receipt_url?`<a class="btn sm" href="${u.receipt_url}" target="_blank">Proof</a>`:''}
+            <button class="btn ok sm" onclick="setPaymentStatus('${u.id}','approved')">✓</button>
+            <button class="btn danger sm" onclick="setPaymentStatus('${u.id}','rejected')">✕</button>
+          </div>
+        </div>
+      `).join('') || '<small style="color:var(--muted);">No pending UTR</small>';
+
+      oRecentCheckins.innerHTML = ownerCache.attendance.slice(0,5).map(x => `<div class="feed-row"><span>${x.member_name}</span><span class="pill">${x.att_date}</span></div>`).join('') || '<small style="color:var(--muted);">No check-ins</small>';
+      const alerts = ownerCache.members.filter(x => !x.password_hash || x.status !== 'Active');
+      expiringCount.textContent = `${alerts.length} Alerts`;
+      oExpiringList.innerHTML = alerts.slice(0,4).map(x => `<div class="feed-row"><span>${x.full_name}</span><span class="alert-pill">${x.password_hash?x.status:'Pending Setup'}</span></div>`).join('') || '<small style="color:var(--muted);">All good</small>';
+
+      const fallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Crect width='36' height='36' fill='%23122238'/%3E%3C/svg%3E";
+      oMembersTable.innerHTML = members.map(x => `<tr><td><img class="avatar" src="${x.photo_url||fallback}"/></td><td>${x.id}</td><td>${x.full_name}</td><td>${x.phone}</td><td>${x.shift||'-'}</td><td>${x.plan_name}</td><td>${x.workout_plan||'-'}</td><td><span class="pill">${x.password_hash?'Active':'Pending'}</span></td></tr>`).join('');
+      oLeadsTable.innerHTML = ownerCache.leads.map(x => `<tr><td>${x.name}</td><td>${x.phone}</td><td>${x.source}</td><td>${x.reference_by||'-'}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
+      oAttTable.innerHTML = ownerCache.attendance.map(x => `<tr><td>${x.att_date}</td><td>${x.member_name}</td><td>${x.shift||'-'}</td><td>${x.method}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
+
+      oPlansGrid.innerHTML = ownerCache.plans.map(p => `
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head"><h3>${p.name}</h3><span class="pill">${p.duration_days} days</span></div>
+          <div class="kpi-val">₹${Number(p.price).toLocaleString('en-IN')}</div>
+          <p style="color:var(--muted);font-size:0.82rem;">${p.description||''}</p>
+          <div style="display:flex;gap:6px;">
+            <button class="btn sm" onclick="editPlan('${p.id}')">Edit</button>
+            <button class="btn danger sm" onclick="deletePlan('${p.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      oPaymentsTable.innerHTML = payments.map(x => `
+        <tr>
+          <td>${x.payment_date}</td><td>${x.member_name}</td><td>${x.plan_name}</td><td>₹${x.amount}</td><td>${x.utr_ref}</td>
+          <td>${x.receipt_url?`<a href="${x.receipt_url}" target="_blank" style="color:var(--accent-2);">View</a>`:'-'}</td>
+          <td><span class="pill">${x.status}</span></td>
+          <td style="display:flex;gap:4px;">
+            ${x.status==='pending_verification'?`<button class="btn ok sm" onclick="setPaymentStatus('${x.id}','approved')">Approve</button>`:''}
+            ${x.status!=='voided'?`<button class="btn warn sm" onclick="setPaymentStatus('${x.id}','voided')">Void</button>`:''}
+          </td>
+        </tr>
+      `).join('');
+
+      oExpensesTable.innerHTML = ownerCache.expenses.map(x => `<tr><td>${x.expense_date}</td><td>${x.category}</td><td>${x.description||'-'}</td><td>₹${x.amount}</td></tr>`).join('');
+      oStaffTable.innerHTML = ownerCache.staff.map(x => `<tr><td>${x.mobile}</td><td>${x.role}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
+      ptMemberSel.innerHTML = ownerCache.members.map(m => `<option value="${m.id}">${m.full_name} (${m.phone})</option>`).join('');
+      oReportSummary.innerHTML = `Approved Income: <strong>₹${approvedTotal.toLocaleString('en-IN')}</strong> | Expenses: <strong>₹${expTotal.toLocaleString('en-IN')}</strong> | Net: <strong>₹${(approvedTotal-expTotal).toLocaleString('en-IN')}</strong>`;
+      renderCharts();
+    }
+
+    function renderCharts() {
+      const rev = document.getElementById('revenueChart'), peak = document.getElementById('peakChart');
+      if (!rev || !peak) return;
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const approved = ownerCache.payments.filter(x=>x.status==='approved').reduce((a,b)=>a+Number(b.amount||0),0);
+      const series = months.map((_,i)=>i===11?Math.max(approved,1200):Math.round((approved||18000)*(0.35+((i*7)%6)*0.11)));
+      const maxVal = Math.max(...series,1000);
+      const rctx = rev.getContext('2d'), rw = rev.width = rev.parentElement.clientWidth-32, rh = rev.height = 190;
+      rctx.clearRect(0,0,rw,rh); rctx.strokeStyle='#06B6D4'; rctx.lineWidth=2.5; rctx.beginPath();
+      series.forEach((v,i)=>{ const x=36+(i*(rw-52)/(months.length-1)), y=18+(1-v/maxVal)*(rh-46); i?rctx.lineTo(x,y):rctx.moveTo(x,y); });
+      rctx.stroke();
+
+      const pctx = peak.getContext('2d'), pw = peak.width = peak.parentElement.clientWidth-32, ph = peak.height = 175;
+      pctx.clearRect(0,0,pw,ph);
+      const mC = Math.max(1,ownerCache.members.filter(x=>x.shift==='Morning').length), eC = Math.max(1,ownerCache.members.filter(x=>x.shift==='Evening').length);
+      ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach((d,i)=>{
+        const x=34+i*((pw-44)/7), mh=Math.min(ph-44,mC*14+((i*11)%28)), eh=Math.min(ph-44,eC*16+((i*17)%34));
+        pctx.fillStyle='#06B6D4'; pctx.fillRect(x,ph-26-mh,12,mh); pctx.fillStyle='#38BDF8'; pctx.fillRect(x+15,ph-26-eh,12,eh);
+      });
+    }
+
+    async function registerMember() {
+      const name = regName.value.trim(), phone = regPhone.value.trim();
+      if (!name || phone.length < 10) return toast('Valid name & mobile daalo');
+      const [plan_name, fees] = regPlan.value.split('|');
+      const memId = 'MEM-' + Math.floor(1000 + Math.random()*9000);
+      const photo_url = await uploadToBucket(regPhotoFile.files?.[0], `members/${memId}`);
+      const { error } = await db.from('members').insert({ id:memId, full_name:name, phone, shift:regShift.value, plan_name, fees:+fees, status:'Active', photo_url });
+      if (error) return toast(error.message);
+      regName.value = regPhone.value = regPhotoFile.value = '';
+      toast('Member registered!'); loadOwnerData();
+    }
+    async function submitQuickAddMember() {
+      const name = qName.value.trim(), phone = qPhone.value.trim();
+      if (!name || phone.length < 10) return toast('Valid name & mobile daalo');
+      const [plan_name, fees] = qPlan.value.split('|');
+      const memId = 'MEM-' + Math.floor(1000 + Math.random()*9000);
+      const photo_url = await uploadToBucket(qPhoto.files?.[0], `members/${memId}`);
+      const { error } = await db.from('members').insert({ id:memId, full_name:name, phone, shift:qShift.value, plan_name, fees:+fees, status:'Active', photo_url });
+      if (error) return toast(error.message);
+      qName.value = qPhone.value = qPhoto.value = ''; closeQuickAddMember(); toast('Member added!'); loadOwnerData();
+    }
+    function editPlan(id) {
+      const p = ownerCache.plans.find(x=>x.id===id); if (!p) return;
+      editingPlanId = id; pName.value = p.name; pPrice.value = p.price; pDuration.value = p.duration_days; pDesc.value = p.description||''; planCancelBtn.classList.remove('hidden');
+    }
+    function resetPlanForm() { editingPlanId=null; pName.value=pPrice.value=pDuration.value=pDesc.value=''; planCancelBtn.classList.add('hidden'); }
+    async function savePlan() {
+      const name = pName.value.trim(), price = Number(pPrice.value), duration_days = Number(pDuration.value)||30, description = pDesc.value.trim();
+      if (!name || !pPrice.value) return toast('Plan name & price daalo');
+      const id = editingPlanId || ('plan-' + Date.now());
+      const { error } = await db.from('membership_plans').upsert({ id, name, price, duration_days, description, active:true });
+      if (error) return toast(error.message);
+      resetPlanForm(); toast('Plan saved in cloud!'); loadOwnerData();
+    }
+    async function deletePlan(id) { await db.from('membership_plans').delete().eq('id', id); toast('Plan deleted'); loadOwnerData(); }
+    async function addLead() { await db.from('leads').insert({ name:lName.value.trim(), phone:lPhone.value.trim(), source:lSource.value, reference_by:lRef.value.trim() }); lName.value=lPhone.value=lRef.value=''; toast('Lead added'); loadOwnerData(); }
+    async function setPaymentStatus(id, status) { await db.from('payments').update({ status }).eq('id', id); toast('Payment updated: ' + status); loadOwnerData(); }
+    async function addExpense() { await db.from('expenses').insert({ category:eCat.value.trim(), description:eDesc.value.trim(), amount:+eAmt.value }); eCat.value=eDesc.value=eAmt.value=''; toast('Expense saved'); loadOwnerData(); }
+    async function addStaffInvite() { const m = sMobile.value.trim(); if (m.length<10) return toast('10-digit mobile daalo'); await db.from('staff_invites').upsert({ mobile:m, role:sRole.value, status:'invited' }); sMobile.value=''; toast('Invite saved'); loadOwnerData(); }
+    async function saveMemberCoaching() { await db.from('members').update({ trainer:ptTrainer.value.trim(), workout_plan:ptWorkout.value.trim(), diet_plan:ptDiet.value.trim() }).eq('id', ptMemberSel.value); ptTrainer.value=ptWorkout.value=ptDiet.value=''; toast('Workout/Diet assigned'); loadOwnerData(); }
+    async function updateSettings() { await db.from('app_settings').upsert({ id:1, gym_name:setGymName.value.trim()||'CLUB 97 FITNESS', reference_key:setRefKey.value.trim()||'BHADSON123', updated_at:new Date().toISOString() }); toast('Settings updated'); loadOwnerData(); }
+    function exportJsonBackup() { const b = new Blob([JSON.stringify(ownerCache,null,2)],{type:'application/json'}); const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='club97-v9-backup.json'; a.click(); }
+
+    async function loadMemberData() {
+      const [p,a,f,c,pl] = await Promise.all([
+        db.from('payments').select('*').eq('member_id',currentMember.id).order('created_at',{ascending:false}),
+        db.from('attendance').select('*').eq('member_id',currentMember.id).order('created_at',{ascending:false}),
+        db.from('fitness_logs').select('*').eq('member_id',currentMember.id).order('created_at',{ascending:false}),
+        db.from('food_logs').select('*').eq('member_id',currentMember.id).order('created_at',{ascending:false}),
+        db.from('membership_plans').select('*').order('price',{ascending:true})
+      ]);
+      ownerCache.plans = pl.data || []; syncPlanDropdowns();
+      const pays=p.data||[], atts=a.data||[], fits=f.data||[], foods=c.data||[];
+      mKpis.innerHTML = [['Plan',currentMember.plan_name],['Status',currentMember.status],['Visits',atts.length],['Weight',(fits[0]?.weight||'-')+' kg']].map(([k,v])=>`<div class="kpi-card"><div class="kpi-head">${k}</div><div class="kpi-val">${v}</div></div>`).join('');
+      mPayTable.innerHTML = pays.map(x=>`<tr><td>${x.payment_date}</td><td>${x.plan_name}</td><td>₹${x.amount}</td><td>${x.utr_ref}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
+      mAttTable.innerHTML = atts.map(x=>`<tr><td>${x.att_date}</td><td>${x.method}</td><td><span class="pill">${x.status}</span></td></tr>`).join('');
+      mFitTable.innerHTML = fits.map(x=>`<tr><td>${x.log_date}</td><td>${x.weight} kg</td><td>${x.waist}"</td><td>${x.chest}"</td></tr>`).join('');
+      const tot = foods.reduce((acc,x)=>({cal:acc.cal+Number(x.calories||0),p:acc.p+Number(x.protein||0),c:acc.c+Number(x.carbs||0),f:acc.f+Number(x.fat||0)}),{cal:0,p:0,c:0,f:0});
+      cSummary.textContent = `Total: ${tot.cal} / ${currentMember.calorie_goal||2400} kcal • P:${tot.p}g C:${tot.c}g F:${tot.f}g`;
+      mCalTable.innerHTML = foods.map(x=>`<tr><td>${x.log_date}</td><td>${x.meal}</td><td>${x.food_name}</td><td>${x.calories}</td><td>${x.protein}/${x.carbs}/${x.fat}</td><td><button class="btn danger sm" onclick="deleteFoodLog('${x.id}')">Del</button></td></tr>`).join('');
+    }
+    async function uploadMemberPhoto() { const file=mPhotoFile.files?.[0]; if(!file) return toast('Photo select karo'); const url=await uploadToBucket(file,`members/${currentMember.id}`); if(!url) return; await db.from('members').update({photo_url:url}).eq('id',currentMember.id); currentMember.photo_url=url; mAvatarLg.src=url; toast('Photo updated!'); }
+    async function submitMemberUtr() { const utr=mUtrInput.value.trim(); if(utr.length<6) return toast('Valid UTR daalo'); const [plan_name,amount]=mPlanSel.value.split('|'); const url=await uploadToBucket(mReceiptFile.files?.[0],`receipts/${currentMember.id}`); await db.from('payments').insert({member_id:currentMember.id,member_name:currentMember.full_name,plan_name,amount:+amount,utr_ref:utr,receipt_url:url,status:'pending_verification'}); mUtrInput.value=''; toast('UTR submitted!'); loadMemberData(); }
+    async function markMemberAtt() { await db.from('attendance').insert({member_id:currentMember.id,member_name:currentMember.full_name,shift:currentMember.shift,method:'QR ('+mQrInput.value.trim()+')',status:'Present'}); toast('Attendance marked!'); loadMemberData(); }
+    async function saveMemberFitness() { const w=parseFloat(fWeight.value); if(!w) return toast('Weight daalo'); await db.from('fitness_logs').insert({member_id:currentMember.id,weight:w,waist:parseFloat(fWaist.value)||0,chest:parseFloat(fChest.value)||0}); fWeight.value=fWaist.value=fChest.value=''; toast('Saved!'); loadMemberData(); }
+    async function addCalCustom() { const food_name=cName.value.trim(), calories=Number(cCal.value); if(!food_name||!calories) return toast('Food & kcal daalo'); await db.from('food_logs').insert({member_id:currentMember.id,meal:cMeal.value,food_name,calories,protein:Number(cPro.value)||0,carbs:Number(cCarb.value)||0,fat:Number(cFat.value)||0}); cName.value=cCal.value=cPro.value=cCarb.value=cFat.value=''; toast('Food logged!'); loadMemberData(); }
+    async function deleteFoodLog(id) { await db.from('food_logs').delete().eq('id',id); loadMemberData(); }
+
+    (async () => {
+      syncPlanDropdowns();
+      const raw = localStorage.getItem('C97_SESSION');
+      if (!raw) return;
+      const sess = JSON.parse(raw);
+      if (sess.role === 'owner') return openOwnerApp();
+      if (sess.role === 'member' && sess.id) {
+        const { data } = await db.from('members').select('*').eq('id', sess.id).maybeSingle();
+        if (data) { currentMember = data; openMemberApp(); }
+      }
+    })();
+  </script>
+</body>
+</html>

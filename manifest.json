@@ -1,0 +1,9 @@
+{
+  "name": "CLUB 97 FITNESS",
+  "short_name": "Club 97",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07101C",
+  "theme_color": "#06B6D4",
+  "description": "Unified Owner & Member Gym Management System"
+}
